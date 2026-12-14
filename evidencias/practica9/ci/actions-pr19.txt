@@ -1,0 +1,34 @@
+PR #19 — practica9-maquina-universal — 2026-12-14
+https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/pull/19
+https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363562861
+
+
+✓ practica9-maquina-universal pruebas angelsaulhernandezaguilar-source/teoria-computacion-practicas#19 · 49363562861
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ pytest (3.12) in 36s (ID 151916958952)
+✓ pytest (3.11) in 38s (ID 151916959511)
+✓ pytest (3.13) in 40s (ID 151916959676)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+pytest (3.12): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+pytest (3.11): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+pytest (3.13): .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363562861
+
+--- gh pr checks 19
+pytest (3.11)	pass	38s	https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363513089/job/151916784027	
+pytest (3.11)	pass	38s	https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363562861/job/151916959511	
+pytest (3.12)	pass	39s	https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363513089/job/151916783400	
+pytest (3.12)	pass	36s	https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363562861/job/151916958952	
+pytest (3.13)	pass	47s	https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363513089/job/151916784073	
+pytest (3.13)	pass	40s	https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas/actions/runs/49363562861/job/151916959676	
