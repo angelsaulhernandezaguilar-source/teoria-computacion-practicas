@@ -1,4 +1,4 @@
-# Teoría de la Computación — Prácticas 2 a 8: simulador de autómatas finitos, expresiones regulares, autómatas de pila, gramáticas y máquinas de Turing con interfaz gráfica
+# Teoría de la Computación — Prácticas 2 a 9: simulador de autómatas finitos, expresiones regulares, autómatas de pila, gramáticas y máquinas de Turing con interfaz gráfica
 
 **Nombre completo:** Ángel Saúl Hernández Aguilar  
 **Boleta:** 2025630123  
@@ -9,6 +9,84 @@
 **Fecha de entrega de la Práctica 2:** martes 6 de octubre de 2026, según el enunciado; la confirmación entregada quedó marcada con la etiqueta `practica2` (la última de `main` antes de la Práctica 3)
 
 **Repositorio:** https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas
+
+## Práctica 9: una máquina de Turing que emula a otra y máquina de Turing universal
+
+La entrega es la confirmación que señala la etiqueta **`practica9`**; las Prácticas 2 a 8 quedaron fijas en
+las etiquetas `practica2` a `practica8`. El software es el de las prácticas anteriores, ampliado en este mismo
+repositorio: reutiliza el simulador de la Práctica 8 y el lienzo de la Práctica 5.
+
+### Índice de documentos y evidencias
+
+| Documento | Contenido |
+|---|---|
+| [Ejercicio 1](docs/practica9/01-analisis.md) | Análisis de las dos máquinas de Turing que simulan autómatas finitos (cómo representan el AFD y su entrada, cómo los procesan y qué respondieron en JFLAP 7.1), qué hace universal a una máquina, por qué esas dos no lo son, y el ejercicio 461 de la Lista 8: el lenguaje de los AFD que se detienen es recursivo |
+| [Ejercicio 2](docs/practica9/02-mtu-jflap.md) | Las dos máquinas universales de JFLAP probadas en JFLAP 7.1 y la elección de la que funciona; el esquema de codificación; seis máquinas de la Lista 7 codificadas y ejecutadas con 60 entradas (aceptadas, rechazadas y la cadena vacía) y una máquina que no se detiene; la máquina universal propia dentro de JFLAP; conclusiones y referencias |
+| [Ejercicio 3](docs/practica9/03-mtu-software.md) | La pestaña nueva del software: codificar y decodificar una máquina, ejecutar ⟨M, w⟩ en la máquina universal ciclo por ciclo, compararla con la simulación directa, ejecutar una codificación pegada y el reporte, con capturas y pruebas |
+| [Diseño de la máquina universal](docs/practica8/03-maquina-universal.md) | La codificación binaria y la construcción de U (cuatro cintas, sus estados y sus reglas), presentada en la Práctica 8 |
+| [Bibliografía](docs/bibliografia.md) | Referencias en formato APA 7 |
+
+| Carpeta | Contenido |
+|---|---|
+| `turing/practica9/` | Las entradas codificadas de cada máquina (`*-unaria.txt` para la máquina universal de JFLAP y `*-binaria.txt` para la propia), las del autómata finito del Ejercicio 1 y `ciclo.jff` |
+| `turing/universal/U.jff` | La máquina universal propia, de cuatro cintas, en formato de JFLAP |
+| `src/universal.py` | Las dos codificaciones y sus decodificaciones, la máquina universal U, la comparación con la simulación directa, el reporte, la codificación de autómatas finitos y el decididor del ejercicio 461 (sin Flet) |
+| `src/app.py` | La pestaña **13. Máquina universal** |
+| `tests/test_practica9.py` | 179 pruebas: codificaciones, coincidencia de las máquinas universales de JFLAP con la simulación directa, la máquina universal propia paso por paso, el reporte y el decididor de AFD |
+| `evidencias/practica9/jflap/` | Lo que respondió JFLAP 7.1: `afd-*` (Ejercicio 1), `lyhng/` (la máquina universal elegida, una carpeta por máquina simulada), `rcopstein*` (la que no abre) y `propia/` (U dentro de JFLAP) |
+| `evidencias/practica9/app/` | Capturas del software en funcionamiento |
+| `evidencias/practica9/ci/` | La integración continua de la entrega (Python 3.11, 3.12 y 3.13) |
+| `herramientas/` | `practica9_repos.py` (descarga los repositorios analizados en `externos/`, que no se redistribuyen), `practica9_catalogo.py` (casos y codificaciones), `practica9_jflap.py` (ejecución en JFLAP con `JflapTuring.java`), `practica9_documentos.py` (documentos de los Ejercicios 1 y 2), `capturas_p9.py` (capturas del software) |
+
+Las listas de ejercicios correspondientes se entregan por separado; aquí está resuelto el ejercicio 461 de la
+Lista 8, que la práctica señala.
+
+### Uso de las funciones nuevas
+
+1. Abra el simulador (`python src/app.py`, ver [Cómo se ejecuta](#cómo-se-ejecuta)). Defina o cargue una
+   máquina de Turing en la pestaña **12. Máquina de Turing** y vaya a la pestaña **13. Máquina universal**.
+2. **Codificar**: elija el *Esquema de codificación* (el binario de Hopcroft, Motwani y Ullman, que es el que
+   lee la máquina universal del software, o el unario con `D` y `F`, que es el de la máquina universal de
+   JFLAP), escriba la cadena w y pulse *Codificar la máquina de la pestaña 12*. La cadena ⟨M, w⟩ queda en el
+   cuadro, con las tablas de cómo se numeró cada estado, cada símbolo y cada transición.
+3. **Decodificar**: muestra la máquina que describe la cadena del cuadro. El cuadro es editable: se puede pegar
+   una codificación escrita en otra parte. *Usar la máquina decodificada en la pestaña 12* la carga en el
+   simulador directo.
+4. **Ejecutar en U**: ejecuta la cadena del cuadro en la máquina universal. Se informa si U acepta, rechaza o
+   queda inconclusa (límite de pasos de U), cuántos pasos de M simuló y si coincide con la simulación directa.
+   Con *Ciclo siguiente* y *Ciclo anterior* se recorre la ejecución: cada ciclo muestra las cintas de U, la
+   cinta de M reconstruida y la transición que U va a aplicar.
+5. **Reporte**: escriba varias cadenas y pulse *Generar reporte* para comparar, cadena por cadena, la máquina
+   de la pestaña 12 con U. *Guardar reporte (.md)* lo exporta.
+6. Para usar la máquina universal de JFLAP: elija el esquema unario, codifique, copie la cadena (o use
+   *Guardar la codificación (.txt)*) y péguela en *Input > Multiple Run (Transducer)* de JFLAP con
+   `externos/lyhng/src/main.jff` abierto. La salida es `A` o `R`.
+7. Desde Python, sin interfaz (con `PYTHONPATH=src`):
+
+   ```python
+   from turing import cargar
+   from universal import codificar, codificar_unaria, comparar_pareja, decidir_afd, ejecutar_universal
+   m = cargar("turing/practica8/L7-406.jff")              # paréntesis balanceados
+   pareja = codificar(m).pareja("(())")                   # ⟨M, w⟩: solo ceros y unos
+   r = ejecutar_universal(pareja)
+   print(r.resultado, r.pasos_m, r.pasos_u)               # acepta 18 3968
+   print(comparar_pareja(pareja).coinciden)               # True: igual que la simulación directa
+   print(codificar_unaria(m).pareja("(())"))              # la entrada para la máquina universal de JFLAP
+   print(decidir_afd("1011D101011D101101D1101011D110110111D11101011D11101101F111"))
+   ```
+
+### Ejecución de las pruebas
+
+`pytest -q` ejecuta todas las pruebas del repositorio (4294); solo las de esta práctica:
+`pytest -q tests/test_practica9.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
+(también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
+Las pruebas no necesitan JFLAP ni los repositorios de terceros: comparan contra lo que JFLAP respondió, que
+está guardado en `evidencias/practica9/jflap/`.
+
+Regenerar las evidencias de JFLAP (requiere Java, JFLAP 7.1 y conexión para clonar): `set JFLAP_JAR=C:\ruta\JFLAP7.1.jar`,
+`python herramientas/practica9_repos.py`, `python herramientas/practica9_jflap.py` y
+`python herramientas/practica9_documentos.py` (con `PYTHONPATH=src`). Las capturas del software se regeneran con
+`herramientas/capturas_p9.py`.
 
 ## Práctica 8: máquinas de Turing en JFLAP y su simulación en el software
 
@@ -75,7 +153,7 @@ resueltos, con JFLAP, los ejercicios de la Lista 7 que la práctica señala (393
 
 ### Ejecución de las pruebas
 
-`pytest -q` ejecuta todas las pruebas del repositorio (4115); solo las de esta práctica:
+`pytest -q` ejecuta todas las pruebas del repositorio; solo las de esta práctica:
 `pytest -q tests/test_practica8.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
 (también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
 
