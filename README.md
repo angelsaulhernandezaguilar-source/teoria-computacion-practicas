@@ -1,4 +1,4 @@
-# Teoría de la Computación — Prácticas 2 a 7: simulador de autómatas finitos, expresiones regulares, autómatas de pila y gramáticas con interfaz gráfica
+# Teoría de la Computación — Prácticas 2 a 8: simulador de autómatas finitos, expresiones regulares, autómatas de pila, gramáticas y máquinas de Turing con interfaz gráfica
 
 **Nombre completo:** Ángel Saúl Hernández Aguilar  
 **Boleta:** 2025630123  
@@ -9,6 +9,80 @@
 **Fecha de entrega de la Práctica 2:** martes 6 de octubre de 2026, según el enunciado; la confirmación entregada quedó marcada con la etiqueta `practica2` (la última de `main` antes de la Práctica 3)
 
 **Repositorio:** https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas
+
+## Práctica 8: máquinas de Turing en JFLAP y su simulación en el software
+
+La entrega es la confirmación que señala la etiqueta **`practica8`**; las Prácticas 2 a 7 quedaron fijas en
+las etiquetas `practica2` a `practica7`. El software es el de las prácticas anteriores, ampliado en este mismo
+repositorio: el dibujo reutiliza el lienzo de la Práctica 5.
+
+### Índice de documentos y evidencias
+
+| Documento | Contenido |
+|---|---|
+| [Ejercicio 1](docs/practica8/01-maquinas-de-turing-jflap.md) | Las dieciséis máquinas de Turing de la Lista 7 (393 a 406, de una cinta, y 407 y 408, multicinta) en JFLAP: idea del procedimiento, tupla completa, δ como tabla (una fila por estado y una columna por símbolo de cinta), cadenas que pertenecen y que no o la cinta antes y después (*Multiple Run*), descripciones instantáneas de una cadena aceptada y una rechazada (*Step*), si se detiene con toda entrada, el movimiento S, conclusiones y referencias |
+| [Ejercicio 2](docs/practica8/02-simulador-de-turing.md) | La pestaña nueva del software: definición y validación de la máquina, importación de `.jff`, simulación paso a paso con la cinta, el diagrama y las descripciones instantáneas, el límite de pasos (inconcluso), el reporte de varias cadenas y las pruebas, con capturas |
+| [Puntaje adicional](docs/practica8/03-maquina-universal.md) | La máquina de Turing universal: la codificación ⟨M, w⟩, el diseño de U como máquina de cuatro cintas, sus reglas, y la demostración con las máquinas de la Lista 7 |
+| [Bibliografía](docs/bibliografia.md) | Referencias en formato APA 7 |
+
+| Carpeta | Contenido |
+|---|---|
+| `turing/practica8/` | Las dieciséis máquinas en `.jff` de JFLAP 7.1 (`L7-393.jff` … `L7-408.jff`) |
+| `turing/universal/` | La máquina universal `U.jff` (cuatro cintas) y el código ⟨M⟩ de cada máquina de una cinta |
+| `src/turing.py` | La máquina de Turing: validación, ejecución con límite de pasos, descripciones instantáneas, simulación con avance y retroceso, reporte, formato `.jff` y máquina multicinta (sin Flet) |
+| `src/universal.py` | Codificación y decodificación de máquinas y la máquina universal U (sin Flet) |
+| `src/app.py` | La pestaña **12. Máquina de Turing** |
+| `tests/test_practica8.py` | 208 pruebas: validación, cinta por ambos lados, inconcluso, las máquinas de la Lista 7 contra su definición, comparación con JFLAP, `.jff`, multicinta y máquina universal |
+| `evidencias/practica8/jflap/` | Por máquina: el diagrama, *Multiple Run*, *Step* de una cadena aceptada y una rechazada, y los `.tsv` con lo que JFLAP mostró |
+| `evidencias/practica8/app/` | Capturas del software en funcionamiento |
+| `evidencias/practica8/ci/` | La integración continua de la entrega (Python 3.11, 3.12 y 3.13) |
+| `herramientas/` | `practica8_catalogo.py` (define las máquinas y escribe los `.jff`), `JflapTuring.java` y `practica8_jflap.py` (pruebas en JFLAP), `practica8_documentos.py` (documento del Ejercicio 1), `practica8_universal.py` (documento y archivos de la máquina universal), `capturas_p8.py` (capturas del software) |
+
+Las listas de ejercicios correspondientes se entregan por separado, como pide el enunciado; aquí están
+resueltos, con JFLAP, los ejercicios de la Lista 7 que la práctica señala (393 a 408).
+
+### Uso de las funciones nuevas
+
+1. Abra el simulador (`python src/app.py`, ver [Cómo se ejecuta](#cómo-se-ejecuta)) y vaya a la pestaña
+   **12. Máquina de Turing**.
+2. **Definir**: llene Q, Σ, Γ, el blanco, el estado inicial y F, y escriba las transiciones una por línea,
+   `estado, símbolo > estado, símbolo, dirección` (por ejemplo `q0, a > q1, X, R`; la dirección es `L` o `R`).
+   Pulse *Aplicar definición*. Si un símbolo no está en Γ, el blanco está en Σ o hay dos transiciones para el
+   mismo estado y símbolo, se indica cuál es el problema.
+3. **Importar**: elija una máquina de la lista *Máquinas de Turing del repositorio* y pulse *Cargar*, o use
+   *Abrir .jff de JFLAP*. *Guardar .jff* la exporta para JFLAP.
+4. **Simular**: escriba la cadena y use *Paso siguiente*, *Paso anterior*, *Reiniciar* y *Ejecutar de corrido*.
+   En cada paso se ven la cinta con la cabeza, el estado, el símbolo leído, el escrito y el movimiento, el
+   diagrama con el estado y la transición resaltados, y las descripciones instantáneas del recorrido.
+5. **Límite de pasos**: cámbielo en el campo de ese nombre. Si la máquina no se detiene dentro del límite el
+   resultado es **inconcluso** (no rechazo).
+6. **Reporte**: escriba varias cadenas separadas por comas o renglones (λ es la vacía) y pulse *Generar
+   reporte*: resultado, número de pasos y cinta final de cada una. *Guardar reporte (.md)* lo exporta.
+7. **Máquina universal** (puntaje adicional): escriba una cadena en *Cadena w para ⟨M, w⟩* y pulse *Codificar y
+   ejecutar en U*. Se muestran la codificación de la máquina, el resultado de U y la comparación, paso a paso,
+   con la simulación directa.
+8. Desde Python, sin interfaz (con `PYTHONPATH=src`):
+
+   ```python
+   from turing import Simulacion, cargar, reporte, tabla_reporte
+   from universal import codificar, ejecutar_universal
+   m = cargar("turing/practica8/L7-395.jff")              # aⁿbⁿcⁿ
+   print(m.resumen(), m.ejecutar("aabbcc", limite=10000).resultado)
+   print(" ⊢ ".join(Simulacion(m, "abc").descripciones()))
+   print(tabla_reporte(reporte(m, ["", "abc", "abcc"])))
+   print(ejecutar_universal(codificar(m).pareja("abc")).resultado)
+   ```
+
+### Ejecución de las pruebas
+
+`pytest -q` ejecuta todas las pruebas del repositorio (4115); solo las de esta práctica:
+`pytest -q tests/test_practica8.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
+(también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
+
+Regenerar el Ejercicio 1 (requiere Java y JFLAP 7.1): `set JFLAP_JAR=C:\ruta\JFLAP7.1.jar`,
+`python herramientas/practica8_jflap.py`, `python herramientas/practica8_documentos.py` y
+`python herramientas/practica8_universal.py` (con `PYTHONPATH=src`). Las capturas del software se regeneran con
+`herramientas/capturas_p8.py`.
 
 ## Práctica 7: equivalencia entre gramáticas independientes del contexto y autómatas de pila
 
@@ -76,7 +150,7 @@ resueltos, con JFLAP, los reactivos de la Lista 6 que la práctica señala (368,
 
 ### Ejecución de las pruebas
 
-`pytest -q` ejecuta todas las pruebas del repositorio (3907); solo las de esta práctica:
+`pytest -q` ejecuta todas las pruebas del repositorio; solo las de esta práctica:
 `pytest -q tests/test_practica7.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
 (también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
 
