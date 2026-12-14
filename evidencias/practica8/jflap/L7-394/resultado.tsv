@@ -1,0 +1,14 @@
+cadena	salida1	JFLAP
+1		Accept
+011		Accept
+101		Accept
+110		Accept
+01011		Accept
+11100		Accept
+λ		Reject
+0		Reject
+01		Reject
+11		Reject
+0011		Reject
+0111		Reject
+1101		Reject

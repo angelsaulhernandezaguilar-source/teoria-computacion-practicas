@@ -1,0 +1,13 @@
+cadena	JFLAP	pasos	estado	cinta1
+λ	Accept	2	qf	
+()	Accept	8	qf	XX
+()()	Accept	14	qf	XXXX
+(())	Accept	18	qf	XXXX
+()((()))	Accept	38	qf	XXXXXXXX
+(()())	Accept	28	qf	XXXXXX
+(	Reject	2	q2	(
+)	Reject	1	q1	X
+(()	Reject	8	q2	(XX
+())()	Reject	7	q1	XXX()
+)(	Reject	1	q1	X(
+(()))(	Reject	17	q1	XXXXX(

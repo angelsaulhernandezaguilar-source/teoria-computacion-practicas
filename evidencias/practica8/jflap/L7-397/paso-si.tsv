@@ -1,0 +1,8 @@
+paso	estado	cinta1	cabeza1	situacion
+0	q0	1	0	activa
+1	q0	1□	1	activa
+2	q1	1□	0	activa
+3	q3	□0□	0	activa
+4	q5	□00□	0	activa
+5	q4	□100□	0	activa
+6	qf	□100□	1	acepta

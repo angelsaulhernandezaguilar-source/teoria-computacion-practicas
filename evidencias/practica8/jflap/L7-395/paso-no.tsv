@@ -1,0 +1,9 @@
+paso	estado	cinta1	cabeza1	situacion
+0	q0	abcc	0	activa
+1	q1	Xbcc	1	activa
+2	q2	XYcc	2	activa
+3	q3	XYZc	1	activa
+4	q3	XYZc	0	activa
+5	q0	XYZc	1	activa
+6	q4	XYZc	2	activa
+7	q5	XYZc	3	activa

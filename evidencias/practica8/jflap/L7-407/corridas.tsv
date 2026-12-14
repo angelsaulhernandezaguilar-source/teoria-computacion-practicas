@@ -1,0 +1,12 @@
+cadena	JFLAP	pasos	estado	cinta1	cinta2	cinta3
+11*111	Accept	13	qf	11*111	11	111111
+1*1	Accept	5	qf	1*1	1	1
+*	Accept	2	qf	*		
+111*	Accept	5	qf	111*	111	
+*11	Accept	4	qf	*11		
+11*11	Accept	10	qf	11*11	11	1111
+111*11	Accept	13	qf	111*11	111	111111
+λ	Reject	0	q0			
+11	Reject	2	q0	11	11	
+1*1*1	Reject	4	q2	1*1*1	1	1
+11**1	Reject	3	q1	11**1	11	

@@ -1,0 +1,9 @@
+cadena	salida1	JFLAP
+0	100	Accept
+1	101	Accept
+11	111	Accept
+100	1000	Accept
+111	1011	Accept
+1100	10000	Accept
+1111	10011	Accept
+λ		Reject
