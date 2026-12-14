@@ -482,8 +482,12 @@ class Comparacion:
         return filas
 
 
-def comparar(mt: MaquinaDeTuring, cadena: str, limite_m: int = 2000, limite_u: int = LIMITE_U) -> Comparacion:
+def comparar(mt: MaquinaDeTuring, cadena: str, limite_m: int = 2000, limite_u: int = LIMITE_U,
+             pareja: str | None = None) -> Comparacion:
     """Ejecuta ``cadena`` en ``mt`` y ⟨mt, cadena⟩ en U, y empareja las descripciones instantáneas.
+
+    Con ``pareja`` se ejecuta en U esa cadena tal cual (debe ser una codificación de ``mt`` y ``cadena``),
+    en lugar de la que escribiría ``codificar``.
 
     Las de U se obtienen decodificando sus cintas 2, 3 y 4 al inicio de cada
     ciclo y traduciendo los números a los nombres de ``mt``. Como los estados
@@ -492,7 +496,7 @@ def comparar(mt: MaquinaDeTuring, cadena: str, limite_m: int = 2000, limite_u: i
     cod = codificar(mt)
     recorrido = [c for _, c in mt.recorrer(cadena, limite_m)]
     directa = mt.ejecutar(cadena, limite_m)
-    universal = ejecutar_universal(cod.pareja(cadena), limite_u)
+    universal = ejecutar_universal(pareja if pareja is not None else cod.pareja(cadena), limite_u)
     aceptacion = cod.estado_de(2) if mt.aceptacion else None
 
     def normal(c: Configuracion) -> str:
@@ -501,3 +505,245 @@ def comparar(mt: MaquinaDeTuring, cadena: str, limite_m: int = 2000, limite_u: i
 
     return Comparacion(cod, cadena, directa, universal, [normal(c) for c in recorrido],
                        [e.descripcion(cod) for e in universal.ciclos])
+
+
+def comparar_pareja(pareja: str, limite_m: int = 2000, limite_u: int = LIMITE_U) -> Comparacion:
+    """Lo mismo que ``comparar`` cuando solo se tiene la cadena ⟨M, w⟩.
+
+    U recibe la cadena tal cual. Para la simulación directa se decodifican la
+    máquina y la entrada, con los nombres genéricos q1, q2, … y 0, 1, B, a, …
+    """
+    codigo, w = separar_pareja(pareja)
+    return comparar(decodificar(codigo), decodificar_cadena(w), limite_m, limite_u, codigo + "111" + w)
+
+
+def transiciones_aplicadas(comparacion: Comparacion) -> list:
+    """Para cada ciclo de U, el (número, código) de la transición de ⟨M⟩ que aplica; None si M se detiene ahí."""
+    cod = comparacion.codificacion
+    indice = {(cod.estados[t.origen], cod.simbolos[t.lee]): (k + 1, c) for k, (t, c) in enumerate(cod.transiciones)}
+    lista = []
+    for e in comparacion.universal.ciclos:
+        leido = e.derecha[0] if e.derecha else 3
+        lista.append(None if e.estado == 2 else indice.get((e.estado, leido)))
+    return lista
+
+
+def reporte_universal(mt: MaquinaDeTuring, cadenas, limite_m: int = 2000, limite_u: int = LIMITE_U) -> list:
+    """Una ``Comparacion`` por cadena: la simulación directa de ``mt`` y la de U con ⟨mt, w⟩."""
+    return [comparar(mt, w, limite_m, limite_u) for w in cadenas]
+
+
+def tabla_reporte_universal(comparaciones) -> list[list[str]]:
+    filas = [["Cadena", "M directa", "Pasos de M", "Cinta final de M", "U con ⟨M, w⟩", "Pasos de M simulados",
+              "Pasos de U", "Bits de ⟨M, w⟩", "¿Coinciden?"]]
+    for c in comparaciones:
+        filas.append([c.cadena or "λ", c.directa.resultado, str(c.directa.pasos), c.directa.cinta or "(en blanco)",
+                      c.universal.resultado, str(c.universal.pasos_m), str(c.universal.pasos_u),
+                      str(len(c.universal.pareja)), "sí" if c.coinciden else "NO"])
+    return filas
+
+
+def reporte_universal_markdown(mt: MaquinaDeTuring, comparaciones, limite_m: int, limite_u: int) -> str:
+    filas = tabla_reporte_universal(comparaciones)
+    cod = codificar(mt)
+    lineas = [f"# Reporte de la máquina universal con {mt.nombre}".rstrip(), "",
+              f"Límite de pasos de M en la simulación directa: {limite_m}. Límite de pasos de U: {limite_u}. "
+              "Un resultado es **inconcluso** si la máquina no se detuvo dentro de su límite.", "",
+              "| " + " | ".join(filas[0]) + " |", "|" + " --- |" * len(filas[0])]
+    lineas += ["| " + " | ".join(c.replace("|", "\\|") for c in f) + " |" for f in filas[1:]]
+    iguales = sum(c.coinciden for c in comparaciones)
+    lineas += ["", f"Coinciden {iguales} de {len(comparaciones)}.", "", f"⟨M⟩ ({len(cod.codigo)} bits):", "", "```",
+               cod.codigo, "```", "", "```", mt.resumen(), "```", ""]
+    return "\n".join(lineas)
+
+
+# ----------------------------------------------------------------------
+# Esquema unario con separadores (Práctica 9, Ejercicio 2)
+# ----------------------------------------------------------------------
+#
+# Es el esquema de la máquina universal de una cinta que se usa en JFLAP (docs/practica9/02-…): los
+# estados, los símbolos y las direcciones se escriben en unario con unos, el 0 separa los campos, cada
+# transición empieza con D y la lista de estados de aceptación empieza con F:
+#
+#     ⟨M, w⟩ = ⟨w⟩ D qᵢ 0 Xⱼ 0 qₖ 0 Xₗ 0 Dₘ … F qf 0 qf′ …
+#
+# El estado inicial es 1, el blanco es el símbolo 1, L es 1 y R es 11. La entrada va primero, con sus
+# símbolos separados por 0. A diferencia del esquema de HMU, el conjunto F forma parte del código.
+
+@dataclass
+class CodificacionUnaria:
+    maquina: MaquinaDeTuring
+    estados: dict       # nombre -> número (el inicial es 1)
+    simbolos: dict      # símbolo -> número (el blanco es 1)
+    transiciones: list  # (transición, código con la D inicial)
+
+    @property
+    def finales(self) -> str:
+        m = self.maquina
+        return "F" + "0".join("1" * self.estados[q] for q in m.estados if q in m.aceptacion)
+
+    @property
+    def codigo(self) -> str:
+        """⟨M⟩: las transiciones y los estados de aceptación."""
+        return "".join(c for _, c in self.transiciones) + self.finales
+
+    def codificar_cadena(self, w: str) -> str:
+        for a in w:
+            if a not in self.simbolos:
+                raise CodificacionInvalida(f"El símbolo {a!r} no pertenece al alfabeto de cinta de la máquina.")
+        return "0".join("1" * self.simbolos[a] for a in w)
+
+    def pareja(self, w: str) -> str:
+        """La entrada de la máquina universal: ⟨w⟩ seguida de ⟨M⟩."""
+        return self.codificar_cadena(w) + self.codigo
+
+    def tabla_estados(self) -> list[list[str]]:
+        m = self.maquina
+        filas = [["Estado de M", "Código"]]
+        for q in sorted(m.estados, key=self.estados.get):
+            papel = " (inicial)" if q == m.inicial else ""
+            papel += " (aceptación)" if q in m.aceptacion else ""
+            filas.append([q + papel, "1" * self.estados[q]])
+        return filas
+
+    def tabla_simbolos(self) -> list[list[str]]:
+        filas = [["Símbolo de M", "Código"]]
+        for x, j in sorted(self.simbolos.items(), key=lambda p: p[1]):
+            filas.append([x + (" (blanco)" if x == self.maquina.blanco else ""), "1" * j])
+        return filas
+
+    def tabla_transiciones(self) -> list[list[str]]:
+        return [["Transición de M", "Código"]] + [[str(t), c] for t, c in self.transiciones]
+
+
+def codificar_unaria(mt: MaquinaDeTuring) -> CodificacionUnaria:
+    """Codifica ``mt`` con el esquema unario: inicial = 1, blanco = 1, L = 1, R = 11."""
+    mt.validar()
+    estados = {mt.inicial: 1}
+    for q in mt.estados:
+        estados.setdefault(q, len(estados) + 1)
+    simbolos = {mt.blanco: 1}
+    for x in mt.alfabeto_cinta:
+        simbolos.setdefault(x, len(simbolos) + 1)
+    direcciones = {IZQUIERDA: 1, DERECHA: 2}
+    codigos = []
+    for t in mt.transiciones:
+        if t.origen in mt.aceptacion:
+            continue  # de un estado de aceptación no se sigue
+        numeros = (estados[t.origen], simbolos[t.lee], estados[t.destino], simbolos[t.escribe], direcciones[t.mueve])
+        codigos.append((t, "D" + "0".join("1" * n for n in numeros)))
+    return CodificacionUnaria(mt, estados, simbolos, codigos)
+
+
+def decodificar_unaria(texto: str, nombre: str = "decodificada") -> tuple[MaquinaDeTuring, str]:
+    """(máquina, cadena) a partir de ⟨w⟩D…D…F…; los estados son q1, q2, … y los símbolos B, a, b, …
+
+    El símbolo 1 es el blanco y los demás se nombran con las letras de ``SIMBOLOS_EXTRA``.
+    """
+    texto = re.sub(r"\s+", "", texto or "")
+    m = re.fullmatch(r"((?:1+(?:01+)*)?)((?:D1+01+01+01+01{1,2})*)F((?:1+(?:01+)*)?)", texto)
+    if m is None:
+        raise CodificacionInvalida("Se esperaba ⟨w⟩ seguida de transiciones D…0…0…0…0… y de F con los estados de "
+                                   "aceptación, todo en unario con 0 como separador.")
+    w, cuerpo, finales = m.groups()
+
+    def simbolo(j):
+        return B if j == 1 else SIMBOLOS_EXTRA[j - 2]
+
+    trans, estados, simbolos = [], {1}, {1}
+    for c in (cuerpo.split("D")[1:] if cuerpo else []):
+        i, j, k, l, d = (len(p) for p in c.split("0"))
+        estados |= {i, k}
+        simbolos |= {j, l}
+        trans.append(Transicion(f"q{i}", simbolo(j), f"q{k}", simbolo(l), IZQUIERDA if d == 1 else DERECHA))
+    aceptacion = [len(p) for p in finales.split("0")] if finales else []
+    entrada = [len(p) for p in w.split("0")] if w else []
+    estados |= set(aceptacion)
+    simbolos |= set(entrada)
+    gamma = [simbolo(j) for j in range(1, max(simbolos) + 1)]
+    mt = MaquinaDeTuring([f"q{i}" for i in range(1, max(estados) + 1)], [x for x in gamma if x != B], gamma, B, "q1",
+                         [f"q{i}" for i in aceptacion], trans, nombre)
+    errores = mt.errores()
+    if errores:
+        raise CodificacionInvalida("El código no describe una máquina determinista: " + " ".join(errores))
+    return mt, "".join(simbolo(j) for j in entrada)
+
+
+# ----------------------------------------------------------------------
+# Autómatas finitos deterministas como cadenas (Práctica 9, Ejercicio 1)
+# ----------------------------------------------------------------------
+#
+# ⟨M, x⟩ = ⟨x⟩ D qᵢ 0 aⱼ 0 qₖ … F qf 0 qf′ …, con todo en unario: el estado inicial es 1, los símbolos
+# de Σ se numeran desde 1 y los de x se separan con 0. Es el formato de las máquinas de Turing que
+# simulan autómatas finitos analizadas en docs/practica9/01-…
+
+def codificar_afd(aut, x: str = "") -> str:
+    """La pareja ⟨M, x⟩ de un autómata finito determinista (``automata.Automata``) y una cadena."""
+    if not aut.es_determinista:
+        raise CodificacionInvalida("El autómata no es determinista.")
+    estados = {aut.inicial: 1}
+    for q in aut.estados:
+        estados.setdefault(q, len(estados) + 1)
+    simbolos = {a: k for k, a in enumerate(aut.alfabeto, 1)}
+    for a in x:
+        if a not in simbolos:
+            raise CodificacionInvalida(f"El símbolo {a!r} no pertenece al alfabeto del autómata.")
+    trans = []
+    for q in aut.estados:
+        for a in aut.alfabeto:
+            for p in aut.destinos(q, a):
+                trans.append("D" + "0".join("1" * n for n in (estados[q], simbolos[a], estados[p])))
+    finales = "F" + "0".join("1" * estados[q] for q in aut.estados if q in aut.aceptacion)
+    return "0".join("1" * simbolos[a] for a in x) + "".join(trans) + finales
+
+
+@dataclass(frozen=True)
+class DecisionAFD:
+    """Respuesta del decididor de L = {⟨M, x⟩ : M es un AFD y M se detiene al procesar x}."""
+
+    pertenece: bool      # ¿⟨M, x⟩ ∈ L?
+    motivo: str
+    pasos: int = 0       # transiciones que dio M (a lo más |x|)
+    longitud: int = 0    # |x|
+    acepta: bool | None = None   # además: ¿M acepta x? (el lenguaje A_AFD)
+    recorrido: tuple = ()        # números de los estados por los que pasó M
+
+
+def decidir_afd(pareja: str) -> DecisionAFD:
+    """Decide si ``pareja`` es ⟨M, x⟩ con M un AFD que se detiene con x. Siempre termina.
+
+    1. Comprueba que la cadena tiene la forma ⟨x⟩D…F… y que las transiciones
+       son las de un autómata determinista (a lo más un destino por estado y
+       símbolo). Si no, responde que no: la cadena no codifica un AFD.
+    2. Simula M sobre x: lee un símbolo por paso y nunca retrocede, así que da
+       a lo más |x| pasos (menos, si δ no está definida y M se detiene antes).
+    3. En cualquiera de los dos casos M se detuvo: responde que sí.
+
+    El trabajo total está acotado por la longitud de la entrada: el paso 1 la
+    recorre una vez y el paso 2 consulta la lista de transiciones |x| veces.
+    """
+    texto = re.sub(r"\s+", "", pareja or "")
+    m = re.fullmatch(r"((?:1+(?:01+)*)?)((?:D1+01+01+)*)F((?:1+(?:01+)*)?)", texto)
+    if m is None:
+        return DecisionAFD(False, "la cadena no tiene la forma ⟨x⟩ D q0a0q … F q0q …: no es la codificación de un "
+                                  "autómata finito y una entrada")
+    x, cuerpo, finales = m.groups()
+    delta = {}
+    for c in (cuerpo.split("D")[1:] if cuerpo else []):
+        q, a, p = (len(parte) for parte in c.split("0"))
+        if delta.setdefault((q, a), p) != p:
+            return DecisionAFD(False, f"hay dos transiciones distintas para el estado {q} y el símbolo {a}: M no es "
+                                      f"determinista")
+    aceptacion = {len(p) for p in finales.split("0")} if finales else set()
+    entrada = [len(p) for p in x.split("0")] if x else []
+    estado, recorrido = 1, [1]
+    for a in entrada:                      # a lo más |x| vueltas
+        if (estado, a) not in delta:
+            break                          # δ no está definida: M se detiene antes de terminar la entrada
+        estado = delta[(estado, a)]
+        recorrido.append(estado)
+    pasos = len(recorrido) - 1
+    completa = pasos == len(entrada)
+    return DecisionAFD(True, f"M es un AFD y se detuvo después de {pasos} pasos (|x| = {len(entrada)})"
+                             + ("" if completa else ", al no tener transición"), pasos, len(entrada),
+                       completa and estado in aceptacion, tuple(recorrido))
