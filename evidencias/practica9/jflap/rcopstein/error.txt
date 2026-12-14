@@ -1,0 +1,10 @@
+JFLAP 7.1 no pudo abrir Universal Turing Machine.jff:
+java.lang.ClassCastException: class automata.turing.TuringMachine cannot be cast to class automata.turing.TuringMachineBuildingBlocks (automata.turing.TuringMachine and automata.turing.TuringMachineBuildingBlocks are in unnamed module of loader 'app')
+	at automata.turing.TuringMachine.createInnerTM(TuringMachine.java:256)
+	at file.xml.AutomatonTransducer.createState(AutomatonTransducer.java:187)
+	at file.xml.AutomatonTransducer.addBlocks(AutomatonTransducer.java:243)
+	at file.xml.AutomatonTransducer.readBlocks(AutomatonTransducer.java:490)
+	at file.xml.AutomatonTransducer.readAutomaton(AutomatonTransducer.java:418)
+	at file.xml.AutomatonTransducer.fromDOM(AutomatonTransducer.java:409)
+	at file.XMLCodec.decode(XMLCodec.java:71)
+	at JflapTuring.uno(JflapTuring.java:308)
