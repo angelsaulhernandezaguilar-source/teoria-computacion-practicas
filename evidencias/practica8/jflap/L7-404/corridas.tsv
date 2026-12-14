@@ -1,0 +1,8 @@
+cadena	JFLAP	pasos	estado	cinta1
+λ	Accept	1	q2	
+1	Accept	2	q2	0
+11	Accept	3	q2	01
+111	Accept	4	q2	010
+0110	Accept	5	q2	0010
+1111	Accept	5	q2	0101
+10101	Accept	6	q2	00100

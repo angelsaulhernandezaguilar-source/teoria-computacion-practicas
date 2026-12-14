@@ -1,0 +1,5 @@
+paso	estado	cinta1	cabeza1	cinta2	cabeza2	situacion
+0	q0	abab	0	□	0	activa
+1	q0	abab	1	a□	1	activa
+2	q1	abab	2	a□	0	activa
+3	q1	abab	3	□a□	0	activa

@@ -1,0 +1,14 @@
+cadena	salida1	salida2	JFLAP
+b			Accept
+aba			Accept
+aabaa			Accept
+aaabaaa			Accept
+aaaabaaaa			Accept
+λ			Reject
+a			Reject
+ab			Reject
+ba			Reject
+aab			Reject
+abaa			Reject
+abab			Accept
+bb			Reject

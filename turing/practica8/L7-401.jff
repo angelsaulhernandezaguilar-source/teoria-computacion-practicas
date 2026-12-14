@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/turing.py).-->
+<structure>
+	<!--turing: {"alfabeto": ["1"], "alfabeto_cinta": ["1", "0", "2", "B"], "blanco": "B"}-->
+	<type>turing</type>
+	<automaton>
+		<state id="0" name="q0">
+			<x>110.0</x>
+			<y>143.25</y>
+			<initial/>
+		</state>
+		<state id="1" name="q1">
+			<x>327.5</x>
+			<y>143.25</y>
+		</state>
+		<state id="2" name="q2">
+			<x>545.0</x>
+			<y>75.0</y>
+		</state>
+		<state id="3" name="q4">
+			<x>545.0</x>
+			<y>211.5</y>
+		</state>
+		<state id="4" name="q3">
+			<x>762.5</x>
+			<y>75.0</y>
+		</state>
+		<state id="5" name="qf">
+			<x>762.5</x>
+			<y>211.5</y>
+			<final/>
+		</state>
+		<transition><from>0</from><to>1</to><read>1</read><write/><move>R</move></transition>
+		<transition><from>1</from><to>2</to><read>1</read><write/><move>R</move></transition>
+		<transition><from>1</from><to>3</to><read/><write>1</write><move>L</move></transition>
+		<transition><from>2</from><to>4</to><read>1</read><write/><move>R</move></transition>
+		<transition><from>2</from><to>3</to><read/><write>2</write><move>L</move></transition>
+		<transition><from>4</from><to>1</to><read>1</read><write/><move>R</move></transition>
+		<transition><from>4</from><to>3</to><read/><write>0</write><move>L</move></transition>
+		<transition><from>3</from><to>5</to><read/><write/><move>R</move></transition>
+	</automaton>
+</structure>

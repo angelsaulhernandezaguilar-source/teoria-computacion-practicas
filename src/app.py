@@ -17,6 +17,9 @@ Este archivo solo conecta controles con el núcleo:
 * equivalencia.py — la conversión de una gramática independiente del contexto en
   autómata de pila y la inversa, el analizador de la gramática y el reporte que
   compara los dos modelos (Práctica 7).
+* turing.py — las máquinas de Turing: definición, validación, archivos .jff, ejecución
+  con límite de pasos, descripciones instantáneas y reporte (Práctica 8).
+* universal.py — la codificación ⟨M, w⟩ y la máquina de Turing universal.
 
 Ninguna regla del autómata vive aquí; por eso el núcleo se prueba con pytest
 sin abrir la interfaz.
@@ -101,6 +104,21 @@ from pila import (
     leer_jff as leer_pila_jff,
     mostrar_pila,
 )
+from turing import (
+    ACEPTA as MT_ACEPTA,
+    INCONCLUSO as MT_INCONCLUSO,
+    LIMITE as LIMITE_MT,
+    FormatoDeTuringInvalido,
+    Simulacion as SimulacionMT,
+    desde_definicion as mt_desde_definicion,
+    escribir_jff as escribir_mt_jff,
+    escribir_transiciones as escribir_transiciones_mt,
+    leer_jff as leer_mt_jff,
+    reporte as reporte_mt,
+    reporte_markdown as reporte_mt_markdown,
+    tabla_reporte as tabla_reporte_mt,
+)
+from universal import CodificacionInvalida, codificar as codificar_mt, comparar as comparar_con_universal
 from visualizacion import (
     ALTO_RENGLON,
     CONVERSIONES,
@@ -128,6 +146,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CARPETA_EJEMPLOS = RAIZ / "automatas"
 CARPETA_PILA = RAIZ / "pila"
 CARPETA_GRAMATICAS = RAIZ / "gramaticas"
+CARPETA_TURING = RAIZ / "turing"
 
 # Modos de simulación de un autómata no determinista (ver docs/03-simulador.md).
 TODOS_LOS_CAMINOS = "caminos"
@@ -293,8 +312,8 @@ def tabla_de_filas(filas, resaltar=None) -> ft.DataTable:
 # ----------------------------------------------------------------------
 
 def main(page: ft.Page):
-    page.title = ("Prácticas 2 a 7 — Simulador de autómatas finitos, expresiones regulares, autómatas de pila y "
-                  "gramáticas")
+    page.title = ("Prácticas 2 a 8 — Simulador de autómatas finitos, expresiones regulares, autómatas de pila, "
+                  "gramáticas y máquinas de Turing")
     page.padding = 16
     page.scroll = ft.ScrollMode.AUTO
 
@@ -1946,8 +1965,332 @@ def main(page: ft.Page):
     ], spacing=10)
     convertir_gramatica(actualizar=False)
 
+
+    # ------------------------------------------------------------------
+    # Pestaña 12: máquinas de Turing (Práctica 8, Ejercicio 2)
+    # ------------------------------------------------------------------
+    def maquinas_disponibles() -> list[str]:
+        if not CARPETA_TURING.is_dir():
+            return []
+        return sorted(str(r.relative_to(CARPETA_TURING)).replace(os.sep, "/")
+                      for r in CARPETA_TURING.rglob("*.jff") if "<tapes>" not in r.read_text(encoding="utf-8"))
+
+    lista_mt = ft.Dropdown(label="Máquinas de Turing del repositorio (una cinta)", width=360, enable_filter=True,
+                           editable=True, options=[ft.DropdownOption(n) for n in maquinas_disponibles()])
+    campo_q_t = ft.TextField(label="Estados Q (vacío = los de las transiciones)", width=330)
+    campo_sigma_t = ft.TextField(label="Alfabeto de entrada Σ", width=200)
+    campo_gamma_t = ft.TextField(label="Alfabeto de cinta Γ (vacío = se deduce)", width=280)
+    campo_b_t = ft.TextField(label="Blanco B", width=110)
+    campo_q0_t = ft.TextField(label="Estado inicial", width=150)
+    campo_f_t = ft.TextField(label="Estados de aceptación F", width=220)
+    campo_delta_t = ft.TextField(
+        label="Transiciones, una por línea: estado, símbolo > estado, símbolo, dirección   (L o R)",
+        multiline=True, min_lines=6, max_lines=14, width=620, text_style=ft.TextStyle(font_family="monospace"))
+    error_t = ft.Text(color=ft.Colors.RED_700, selectable=True)
+    resumen_t = ft.Text(selectable=True, font_family="monospace", size=12)
+    delta_t = ft.Row(scroll=ft.ScrollMode.AUTO)
+    dibujo_t = ft.Row(scroll=ft.ScrollMode.AUTO)
+    campo_cadena_t = ft.TextField(label="Cadena w (vacía = λ)", width=280)
+    campo_limite_t = ft.TextField(label="Límite de pasos", width=150, value=str(LIMITE_MT))
+    cinta_t = ft.Row(spacing=2, wrap=True)
+    lectura_t = ft.Text(selectable=True, size=14)
+    explicacion_t = ft.Text(selectable=True, width=900)
+    veredicto_t = ft.Text(size=18, weight=ft.FontWeight.BOLD)
+    descripciones_t = ft.Column(spacing=4)
+    traza_t = ft.Column(spacing=4)
+    campo_cadenas_t = ft.TextField(label="Cadenas del reporte (separadas por comas o renglones; λ = vacía)",
+                                   multiline=True, min_lines=2, max_lines=6, width=620)
+    reporte_t = ft.Column(spacing=6)
+    campo_cadena_u = ft.TextField(label="Cadena w para ⟨M, w⟩ (vacía = λ)", width=280)
+    campo_limite_u = ft.TextField(label="Límite de pasos de U", width=180, value="2000000")
+    universal_t = ft.Column(spacing=6)
+    tm = {"mt": None, "lienzo": None, "sim": None, "clave": None, "reporte": None}
+
+    def limite_t(campo=None, omision=LIMITE_MT) -> int:
+        campo = campo or campo_limite_t
+        try:
+            return max(1, int((campo.value or "").strip()))
+        except ValueError:
+            campo.value = str(omision)
+            return omision
+
+    def limpiar_simulacion_t():
+        tm["sim"], tm["clave"], tm["reporte"] = None, None, None
+        cinta_t.controls, descripciones_t.controls, traza_t.controls = [], [], []
+        reporte_t.controls, universal_t.controls = [], []
+        lectura_t.value = explicacion_t.value = veredicto_t.value = ""
+
+    def fijar_mt(mt, aviso=None, llenar=True):
+        """Deja ``mt`` como máquina actual: llena el formulario, la dibuja y borra la simulación."""
+        tm["mt"] = mt
+        if llenar:
+            campo_q_t.value = ", ".join(mt.estados)
+            campo_sigma_t.value = ", ".join(mt.alfabeto)
+            campo_gamma_t.value = ", ".join(mt.alfabeto_cinta)
+            campo_b_t.value = mt.blanco
+            campo_q0_t.value = mt.inicial
+            campo_f_t.value = ", ".join(q for q in mt.estados if q in mt.aceptacion)
+            campo_delta_t.value = escribir_transiciones_mt(mt)
+        error_t.value = ""
+        resumen_t.value = mt.resumen()
+        delta_t.controls = [tabla_de_filas(mt.tabla_delta())]
+        tm["lienzo"] = Lienzo(mt.esqueleto(), ancho_minimo=520, alto_minimo=260, rotulado=True)
+        dibujo_t.controls = [tm["lienzo"].control]
+        limpiar_simulacion_t()
+        if aviso:
+            avisar(aviso)
+
+    def aplicar_mt(e=None):
+        try:
+            mt = mt_desde_definicion(campo_q_t.value, campo_sigma_t.value, campo_gamma_t.value, campo_b_t.value,
+                                     campo_q0_t.value, campo_f_t.value, campo_delta_t.value,
+                                     tm["mt"].nombre if tm["mt"] else "maquina-de-turing")
+        except AutomataInvalido as err:
+            error_t.value = str(err)
+            page.update()
+            return
+        fijar_mt(mt, f"Máquina de Turing definida: {len(mt.estados)} estados y {len(mt.transiciones)} "
+                     f"transiciones.", llenar=False)
+        page.update()
+
+    def cargar_mt_texto(texto, nombre_archivo):
+        try:
+            mt = leer_mt_jff(texto, pathlib.Path(nombre_archivo).stem)
+        except (FormatoDeTuringInvalido, AutomataInvalido) as err:
+            avisar(f"No se pudo leer {nombre_archivo}: {err}", error=True)
+            return
+        fijar_mt(mt, f"Cargada {nombre_archivo}: {len(mt.estados)} estados y {len(mt.transiciones)} transiciones.")
+        page.update()
+
+    def cargar_mt_ejemplo(e):
+        if lista_mt.value:
+            ruta = CARPETA_TURING / lista_mt.value
+            cargar_mt_texto(ruta.read_text(encoding="utf-8"), ruta.name)
+
+    async def abrir_mt(e):
+        archivos = await selector.pick_files(allowed_extensions=["jff"], with_data=True)
+        if not archivos:
+            return
+        f = archivos[0]
+        datos = bytes(f.bytes) if f.bytes is not None else pathlib.Path(f.path).read_bytes()
+        cargar_mt_texto(datos.decode("utf-8"), f.name)
+
+    async def guardar_mt(e):
+        if tm["mt"] is None:
+            avisar("Primero defina o cargue una máquina de Turing.", error=True)
+            return
+        texto = escribir_mt_jff(tm["mt"], tm["lienzo"].pos if tm["lienzo"] else None)
+        await guardar_archivo((tm["mt"].nombre or "maquina-de-turing") + ".jff", texto.encode("utf-8"))
+
+    def reacomodar_t(e):
+        if tm["lienzo"]:
+            tm["lienzo"].reacomodar()
+
+    def preparar_simulacion_t():
+        """Ejecuta la cadena si cambió ella o el límite. Devuelve False si no hay máquina."""
+        if tm["mt"] is None:
+            avisar("Primero defina o cargue una máquina de Turing.", error=True)
+            return False
+        clave = (campo_cadena_t.value or "", limite_t())
+        if tm["sim"] is None or tm["clave"] != clave:
+            sim = SimulacionMT(tm["mt"], *clave)
+            tm["sim"], tm["clave"] = sim, clave
+            if sim.fuera:
+                avisar(f"Símbolos fuera de Σ: {', '.join(sim.fuera)}.", error=True)
+        return True
+
+    def mover_t(delta):
+        def accion(e):
+            nueva = tm["sim"] is None or tm["clave"] != (campo_cadena_t.value or "", limite_t())
+            if not preparar_simulacion_t():
+                return
+            sim = tm["sim"]
+            if not nueva or delta > 1:
+                sim.i = max(0, min(sim.total, sim.i + delta))
+            mostrar_cuadro_t()
+        return accion
+
+    def mostrar_cuadro_t():
+        sim = tm["sim"]
+        mt = sim.maquina
+        c = sim.actual
+        cfg = c.config
+        tm["lienzo"].resaltar(c.activos, c.usadas)
+        escrita = None  # celda que se acaba de escribir
+        if c.transicion is not None:
+            anterior = sim.cuadros[sim.i - 1].config
+            escrita = anterior.cabeza + (cfg.origen - anterior.origen)
+
+        def casilla(simbolo, k):
+            cabeza = k == cfg.cabeza
+            return ft.Column([
+                ft.Text("▼" if cabeza else " ", size=14, color=ft.Colors.DEEP_ORANGE_700),
+                ft.Container(
+                    ft.Text(simbolo, size=17, weight=ft.FontWeight.BOLD if cabeza else None,
+                            color=ft.Colors.GREY_500 if simbolo == mt.blanco and not cabeza else ft.Colors.BLACK),
+                    width=34, height=34, alignment=ft.Alignment.CENTER,
+                    bgcolor=(ft.Colors.AMBER_300 if cabeza else ft.Colors.GREEN_100 if k == escrita
+                             else ft.Colors.WHITE),
+                    border=ft.Border.all(2 if cabeza else 1,
+                                         ft.Colors.DEEP_ORANGE_700 if cabeza else ft.Colors.GREY_400)),
+                ft.Text(str(k - cfg.origen), size=9, color=ft.Colors.GREY_600),
+            ], spacing=0, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
+
+        # Un blanco a cada lado recuerda que la cinta sigue; las celdas se numeran desde el inicio de la entrada.
+        visibles = mt.blanco + cfg.cinta + mt.blanco
+        cinta_t.controls = [casilla(x, k - 1) for k, x in enumerate(visibles)]
+        if c.transicion is None:
+            operacion = "configuración inicial"
+        else:
+            t = c.transicion
+            operacion = f"leyó {t.lee}, escribió {t.escribe} y movió la cabeza {t.mueve}"
+        lectura_t.value = (f"Paso {sim.i} de {sim.total}.   Estado: {cfg.estado}   ·   Cabeza en la celda "
+                           f"{cfg.posicion}, sobre {cfg.simbolo}   ·   Operación: {operacion}   ·   Celdas "
+                           f"visitadas: {len(cfg.cinta)}")
+        explicacion_t.value = sim.explicar()
+        if sim.terminada:
+            veredicto_t.value = (f"«{mostrar_cadena(sim.cadena)}» {sim.veredicto()} en {sim.total} pasos. Cinta: "
+                                 f"{sim.final.cinta or '(en blanco)'}")
+            veredicto_t.color = (ft.Colors.GREEN_800 if sim.acepta else
+                                 ft.Colors.ORANGE_800 if sim.inconcluso else ft.Colors.RED_800)
+        else:
+            veredicto_t.value, veredicto_t.color = "Simulación en curso…", ft.Colors.BLUE_GREY_700
+        desde = max(0, sim.i - 39)
+        ids = sim.descripciones(sim.i)[desde:]
+        descripciones_t.controls = [
+            ft.Text("Descripciones instantáneas hasta este paso" + (f" (las últimas {len(ids)})" if desde else "")
+                    + ":", weight=ft.FontWeight.BOLD),
+            ft.Text(("… ⊢ " if desde else "") + " ⊢ ".join(ids), selectable=True, font_family="monospace")]
+        filas = sim.tabla()
+        traza_t.controls = [ft.Text("Recorrido hasta este paso:", weight=ft.FontWeight.BOLD),
+                            ft.Row([tabla_de_filas([filas[0]] + filas[desde + 1: sim.i + 2], sim.i - desde)],
+                                   scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    def generar_reporte_t(e=None):
+        if tm["mt"] is None:
+            avisar("Primero defina o cargue una máquina de Turing.", error=True)
+            return
+        cadenas = leer_cadenas(campo_cadenas_t.value)
+        if not cadenas:
+            avisar("Escriba al menos una cadena (λ para la vacía).", error=True)
+            return
+        limite = limite_t()
+        resultados = reporte_mt(tm["mt"], cadenas, limite)
+        tm["reporte"] = reporte_mt_markdown(tm["mt"], resultados, limite)
+        cuenta = {k: sum(r.resultado == k for r in resultados) for k in ("acepta", "rechaza", "inconcluso")}
+        reporte_t.controls = [
+            ft.Text(f"{len(resultados)} cadenas con límite de {limite} pasos: {cuenta['acepta']} aceptadas, "
+                    f"{cuenta['rechaza']} rechazadas y {cuenta['inconcluso']} inconclusas.",
+                    weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(tabla_reporte_mt(resultados))], scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    async def guardar_reporte_t(e):
+        if not tm["reporte"]:
+            avisar("Primero genere el reporte.", error=True)
+            return
+        await guardar_archivo(f"reporte-{tm['mt'].nombre or 'maquina-de-turing'}.md", tm["reporte"].encode("utf-8"))
+
+    def ejecutar_universal_t(e=None):
+        if tm["mt"] is None:
+            avisar("Primero defina o cargue una máquina de Turing.", error=True)
+            return
+        w = campo_cadena_u.value or ""
+        try:
+            cmp = comparar_con_universal(tm["mt"], w, limite_t(), limite_t(campo_limite_u, 2000000))
+        except CodificacionInvalida as err:
+            universal_t.controls = [ft.Text(str(err), color=ft.Colors.RED_700)]
+            page.update()
+            return
+        cod, u = cmp.codificacion, cmp.universal
+        tm["pareja"] = cod.pareja(w)
+        color = {MT_ACEPTA: ft.Colors.GREEN_800, MT_INCONCLUSO: ft.Colors.ORANGE_800}.get(u.resultado,
+                                                                                         ft.Colors.RED_800)
+        final = u.final
+        universal_t.controls = [
+            ft.Text("Numeración de estados y símbolos", weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(cod.tabla_estados()), tabla_de_filas(cod.tabla_simbolos())], wrap=True,
+                   spacing=24, vertical_alignment=ft.CrossAxisAlignment.START),
+            ft.Text("Código de cada transición: 0ⁱ 1 0ʲ 1 0ᵏ 1 0ˡ 1 0ᵐ", weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(cod.tabla_transiciones())], scroll=ft.ScrollMode.AUTO),
+            ft.Text(f"⟨M⟩ ({len(cod.codigo)} bits):", weight=ft.FontWeight.BOLD),
+            ft.Text(cod.codigo, selectable=True, font_family="monospace", size=12, width=900),
+            ft.Text(f"⟨w⟩ = {cod.codificar_cadena(w) or 'λ'}        ⟨M, w⟩ = ⟨M⟩ 111 ⟨w⟩ "
+                    f"({len(tm['pareja'])} bits)", selectable=True, font_family="monospace", size=12),
+            ft.Text(f"U {u.resultado.upper()} ⟨M, w⟩ después de {u.pasos_u} pasos propios, con los que simuló "
+                    f"{u.pasos_m} pasos de M. La simulación directa: {cmp.directa.resultado} en "
+                    f"{cmp.directa.pasos} pasos. " + ("Los dos recorridos coinciden."
+                                                      if cmp.coinciden else "LOS RECORRIDOS NO COINCIDEN."),
+                    size=16, weight=ft.FontWeight.BOLD, color=color if cmp.coinciden else ft.Colors.RED_800),
+            ft.Text("Cintas de U al terminar (2: izquierda de la cabeza de M; 3: estado; 4: celda leída y "
+                    "derecha, en orden inverso):", weight=ft.FontWeight.BOLD),
+            ft.Text(f"cinta 2: {final.cintas[1] or '(en blanco)'}\ncinta 3: {final.cintas[2] or '(en blanco)'}\n"
+                    f"cinta 4: {final.cintas[3] or '(en blanco)'}", selectable=True, font_family="monospace",
+                    size=12),
+            ft.Text("Descripciones instantáneas de M: directas y reconstruidas de las cintas de U"
+                    + (" (primeros 200 pasos)" if len(cmp.descripciones_directas) > 200 else "") + ":",
+                    weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(cmp.tabla())], scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    async def guardar_pareja_t(e):
+        if not tm.get("pareja"):
+            avisar("Primero ejecute la máquina universal.", error=True)
+            return
+        await guardar_archivo(f"{tm['mt'].nombre or 'maquina'}-codificacion.txt", tm["pareja"].encode("utf-8"))
+
+    pestana_turing = ft.Column([
+        ft.Text("Máquinas de Turing (Práctica 8)", size=20, weight=ft.FontWeight.BOLD),
+        ft.Text("M = (Q, Σ, Γ, δ, q0, B, F). Cada símbolo es un solo carácter; el blanco pertenece a Γ pero no a Σ. "
+                "La máquina es determinista y se detiene al entrar en un estado de aceptación o cuando δ no está "
+                "definida. El blanco de JFLAP (□) se puede escribir tal cual.", italic=True),
+        ft.Row([lista_mt, ft.Button("Cargar", on_click=cargar_mt_ejemplo),
+                ft.Button("Abrir .jff de JFLAP", icon=ft.Icons.UPLOAD_FILE, on_click=abrir_mt),
+                ft.Button("Guardar .jff", icon=ft.Icons.SAVE, on_click=guardar_mt)], wrap=True),
+        ft.Row([campo_q_t, campo_sigma_t, campo_gamma_t, campo_b_t, campo_q0_t, campo_f_t], wrap=True),
+        campo_delta_t,
+        ft.Row([ft.FilledButton("Aplicar definición", icon=ft.Icons.CHECK, on_click=aplicar_mt),
+                ft.Button("Reacomodar estados", icon=ft.Icons.AUTO_FIX_HIGH, on_click=reacomodar_t)], wrap=True),
+        error_t,
+        ft.Divider(),
+        ft.Text("Simulación gráfica", size=18, weight=ft.FontWeight.BOLD),
+        ft.Row([campo_cadena_t, campo_limite_t,
+                ft.Button("Reiniciar", icon=ft.Icons.RESTART_ALT, on_click=mover_t(-10 ** 9)),
+                ft.Button("Paso anterior", icon=ft.Icons.NAVIGATE_BEFORE, on_click=mover_t(-1)),
+                ft.FilledButton("Paso siguiente", icon=ft.Icons.NAVIGATE_NEXT, on_click=mover_t(1)),
+                ft.Button("Ejecutar de corrido", icon=ft.Icons.SKIP_NEXT, on_click=mover_t(10 ** 9))], wrap=True),
+        cinta_t, lectura_t, veredicto_t, explicacion_t,
+        dibujo_t,
+        descripciones_t, traza_t,
+        ft.Divider(),
+        ft.Text("Reporte de varias cadenas", size=18, weight=ft.FontWeight.BOLD),
+        ft.Text("Usa el límite de pasos de arriba. Una cadena es inconclusa si la máquina no se detuvo dentro del "
+                "límite.", italic=True),
+        campo_cadenas_t,
+        ft.Row([ft.FilledButton("Generar reporte", icon=ft.Icons.FACT_CHECK, on_click=generar_reporte_t),
+                ft.Button("Guardar reporte (.md)", icon=ft.Icons.SAVE, on_click=guardar_reporte_t)], wrap=True),
+        reporte_t,
+        ft.Divider(),
+        ft.Text("Máquina de Turing universal", size=18, weight=ft.FontWeight.BOLD),
+        ft.Text("Codifica la máquina de arriba y la cadena como ⟨M, w⟩ (Hopcroft, Motwani y Ullman, §9.1.2) y "
+                "ejecuta esa cadena en la máquina universal U, que es una máquina de Turing de cuatro cintas con "
+                "una tabla fija. El resultado se compara, paso a paso, con la simulación directa.", italic=True),
+        ft.Row([campo_cadena_u, campo_limite_u,
+                ft.FilledButton("Codificar y ejecutar en U", icon=ft.Icons.MEMORY, on_click=ejecutar_universal_t),
+                ft.Button("Guardar ⟨M, w⟩ (.txt)", icon=ft.Icons.SAVE, on_click=guardar_pareja_t)], wrap=True),
+        universal_t,
+        ft.Divider(),
+        ft.Text("Definición aplicada", weight=ft.FontWeight.BOLD), resumen_t,
+        ft.Text("Función de transición δ (una fila por estado y una columna por símbolo de cinta)",
+                weight=ft.FontWeight.BOLD), delta_t,
+    ], spacing=10)
+    if maquinas_disponibles():
+        _primera = CARPETA_TURING / maquinas_disponibles()[0]
+        fijar_mt(leer_mt_jff(_primera.read_text(encoding="utf-8"), _primera.stem))
+
     pestanas = ft.Tabs(
-        length=11,
+        length=12,
         selected_index=0,
         content=ft.Column([
             ft.TabBar(tabs=[ft.Tab(label="1. Definir"), ft.Tab(label="2. Autómata"),
@@ -1955,7 +2298,8 @@ def main(page: ft.Page):
                             ft.Tab(label="5. Paso a paso"), ft.Tab(label="6. ER → autómata"),
                             ft.Tab(label="7. Autómata → ER"), ft.Tab(label="8. Validadores"),
                             ft.Tab(label="9. Dibujo y simulación"), ft.Tab(label="10. Autómata de pila"),
-                            ft.Tab(label="11. GIC ↔ autómata de pila")]),
+                            ft.Tab(label="11. GIC ↔ autómata de pila"),
+                            ft.Tab(label="12. Máquina de Turing")]),
             ft.TabBarView(controls=[
                 ft.Container(ft.Column([pestana_definir], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([vista], scroll=ft.ScrollMode.AUTO), padding=10),
@@ -1968,6 +2312,7 @@ def main(page: ft.Page):
                 ft.Container(ft.Column([pestana_grafica], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_pila], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_equivalencia], scroll=ft.ScrollMode.AUTO), padding=10),
+                ft.Container(ft.Column([pestana_turing], scroll=ft.ScrollMode.AUTO), padding=10),
             ], expand=True),
         ], expand=True),
         expand=True,

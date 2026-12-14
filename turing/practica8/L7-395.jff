@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/turing.py).-->
+<structure>
+	<!--turing: {"alfabeto": ["a", "b", "c"], "alfabeto_cinta": ["a", "b", "c", "X", "Y", "Z", "B"], "blanco": "B"}-->
+	<type>turing</type>
+	<automaton>
+		<state id="0" name="q0">
+			<x>110.0</x>
+			<y>211.5</y>
+			<initial/>
+		</state>
+		<state id="1" name="q1">
+			<x>327.5</x>
+			<y>75.0</y>
+		</state>
+		<state id="2" name="q4">
+			<x>327.5</x>
+			<y>211.5</y>
+		</state>
+		<state id="3" name="qf">
+			<x>327.5</x>
+			<y>348.0</y>
+			<final/>
+		</state>
+		<state id="4" name="q2">
+			<x>545.0</x>
+			<y>143.25</y>
+		</state>
+		<state id="5" name="q3">
+			<x>762.5</x>
+			<y>211.5</y>
+		</state>
+		<state id="6" name="q5">
+			<x>545.0</x>
+			<y>279.75</y>
+		</state>
+		<transition><from>0</from><to>1</to><read>a</read><write>X</write><move>R</move></transition>
+		<transition><from>0</from><to>2</to><read>Y</read><write>Y</write><move>R</move></transition>
+		<transition><from>0</from><to>3</to><read/><write/><move>R</move></transition>
+		<transition><from>1</from><to>1</to><read>a</read><write>a</write><move>R</move></transition>
+		<transition><from>1</from><to>1</to><read>Y</read><write>Y</write><move>R</move></transition>
+		<transition><from>1</from><to>4</to><read>b</read><write>Y</write><move>R</move></transition>
+		<transition><from>4</from><to>4</to><read>b</read><write>b</write><move>R</move></transition>
+		<transition><from>4</from><to>4</to><read>Z</read><write>Z</write><move>R</move></transition>
+		<transition><from>4</from><to>5</to><read>c</read><write>Z</write><move>L</move></transition>
+		<transition><from>5</from><to>5</to><read>a</read><write>a</write><move>L</move></transition>
+		<transition><from>5</from><to>5</to><read>b</read><write>b</write><move>L</move></transition>
+		<transition><from>5</from><to>5</to><read>Y</read><write>Y</write><move>L</move></transition>
+		<transition><from>5</from><to>5</to><read>Z</read><write>Z</write><move>L</move></transition>
+		<transition><from>5</from><to>0</to><read>X</read><write>X</write><move>R</move></transition>
+		<transition><from>2</from><to>2</to><read>Y</read><write>Y</write><move>R</move></transition>
+		<transition><from>2</from><to>6</to><read>Z</read><write>Z</write><move>R</move></transition>
+		<transition><from>6</from><to>6</to><read>Z</read><write>Z</write><move>R</move></transition>
+		<transition><from>6</from><to>3</to><read/><write/><move>R</move></transition>
+	</automaton>
+</structure>
