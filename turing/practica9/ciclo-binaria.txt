@@ -1,0 +1,3 @@
+# ciclo: ⟨M, w⟩ con la codificación binaria de HMU para cada cadena
+# ⟨M⟩ = 01010101001101000101000100
+aa	01010101001101000101000100111010

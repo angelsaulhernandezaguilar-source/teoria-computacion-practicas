@@ -19,7 +19,7 @@ Este archivo solo conecta controles con el núcleo:
   compara los dos modelos (Práctica 7).
 * turing.py — las máquinas de Turing: definición, validación, archivos .jff, ejecución
   con límite de pasos, descripciones instantáneas y reporte (Práctica 8).
-* universal.py — la codificación ⟨M, w⟩ y la máquina de Turing universal.
+* universal.py — la codificación ⟨M, w⟩ y la máquina de Turing universal (Prácticas 8 y 9).
 
 Ninguna regla del autómata vive aquí; por eso el núcleo se prueba con pytest
 sin abrir la interfaz.
@@ -118,7 +118,23 @@ from turing import (
     reporte_markdown as reporte_mt_markdown,
     tabla_reporte as tabla_reporte_mt,
 )
-from universal import CodificacionInvalida, codificar as codificar_mt, comparar as comparar_con_universal
+from universal import (
+    LIMITE_U,
+    CodificacionInvalida,
+    codificar as codificar_mt,
+    codificar_unaria,
+    comparar as comparar_con_universal,
+    comparar_pareja,
+    construir_universal,
+    decodificar as decodificar_mt,
+    decodificar_cadena,
+    decodificar_unaria,
+    reporte_universal,
+    reporte_universal_markdown,
+    separar_pareja,
+    tabla_reporte_universal,
+    transiciones_aplicadas,
+)
 from visualizacion import (
     ALTO_RENGLON,
     CONVERSIONES,
@@ -312,7 +328,7 @@ def tabla_de_filas(filas, resaltar=None) -> ft.DataTable:
 # ----------------------------------------------------------------------
 
 def main(page: ft.Page):
-    page.title = ("Prácticas 2 a 8 — Simulador de autómatas finitos, expresiones regulares, autómatas de pila, "
+    page.title = ("Prácticas 2 a 9 — Simulador de autómatas finitos, expresiones regulares, autómatas de pila, "
                   "gramáticas y máquinas de Turing")
     page.padding = 16
     page.scroll = ft.ScrollMode.AUTO
@@ -2289,8 +2305,262 @@ def main(page: ft.Page):
         _primera = CARPETA_TURING / maquinas_disponibles()[0]
         fijar_mt(leer_mt_jff(_primera.read_text(encoding="utf-8"), _primera.stem))
 
+
+    # ------------------------------------------------------------------
+    # Pestaña 13: máquina de Turing universal (Práctica 9, Ejercicio 3)
+    # ------------------------------------------------------------------
+    BINARIA, UNARIA = "binaria", "unaria"
+    esquema_u = ft.Dropdown(label="Esquema de codificación", width=520, value=BINARIA, options=[
+        ft.DropdownOption(key=BINARIA, text="Binario de HMU: 0ⁱ10ʲ10ᵏ10ˡ10ᵐ, 11 y 111 (el que lee U)"),
+        ft.DropdownOption(key=UNARIA, text="Unario con D y F: ⟨w⟩D…D…F… (el de la máquina universal de JFLAP)")])
+    campo_w_u2 = ft.TextField(label="Cadena w (vacía = λ)", width=260)
+    campo_pareja_u = ft.TextField(label="Codificación ⟨M, w⟩ (se puede pegar una)", multiline=True, min_lines=3,
+                                  max_lines=8, width=900, text_style=ft.TextStyle(font_family="monospace", size=12))
+    campo_lim_m_u = ft.TextField(label="Límite de pasos de M (directa)", width=230, value="2000")
+    campo_lim_u_u = ft.TextField(label="Límite de pasos de U", width=190, value=str(LIMITE_U))
+    error_u = ft.Text(color=ft.Colors.RED_700, selectable=True)
+    codificacion_u = ft.Column(spacing=6)
+    resultado_u2 = ft.Column(spacing=6)
+    ciclo_u = ft.Column(spacing=6)
+    campo_cadenas_u = ft.TextField(label="Cadenas del reporte (separadas por comas o renglones; λ = vacía)",
+                                   multiline=True, min_lines=2, max_lines=6, width=620)
+    reporte_u = ft.Column(spacing=6)
+    ux = {"cmp": None, "aplicadas": [], "i": 0, "decodificada": None, "reporte": None}
+    u_fija = construir_universal()
+
+    def limites_u():
+        return limite_t(campo_lim_m_u, 2000), limite_t(campo_lim_u_u, LIMITE_U)
+
+    def fallo_u(err):
+        error_u.value = str(err)
+        page.update()
+
+    def tablas_de_codificacion(cod, w, binaria):
+        pareja = cod.pareja(w)
+        return [
+            ft.Text("Numeración de estados y símbolos", weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(cod.tabla_estados()), tabla_de_filas(cod.tabla_simbolos())], wrap=True,
+                   spacing=24, vertical_alignment=ft.CrossAxisAlignment.START),
+            ft.Text("Código de cada transición: " + ("0ⁱ 1 0ʲ 1 0ᵏ 1 0ˡ 1 0ᵐ, con D₁ = L y D₂ = R" if binaria else
+                                                     "D qᵢ 0 Xⱼ 0 qₖ 0 Xₗ 0 Dₘ, con L = 1 y R = 11"),
+                    weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(cod.tabla_transiciones())], scroll=ft.ScrollMode.AUTO),
+            ft.Text(f"⟨M⟩ tiene {len(cod.codigo)} símbolos; ⟨w⟩ = {cod.codificar_cadena(w) or 'λ'}; ⟨M, w⟩ tiene "
+                    f"{len(pareja)} símbolos y quedó escrita en el cuadro de arriba.", selectable=True)]
+
+    def codificar_u(e=None):
+        if tm["mt"] is None:
+            avisar("Primero defina o cargue una máquina en la pestaña 12.", error=True)
+            return
+        w = campo_w_u2.value or ""
+        binaria = esquema_u.value == BINARIA
+        try:
+            cod = codificar_mt(tm["mt"]) if binaria else codificar_unaria(tm["mt"])
+            campo_pareja_u.value = cod.pareja(w)
+        except CodificacionInvalida as err:
+            return fallo_u(err)
+        error_u.value = ""
+        codificacion_u.controls = ([ft.Text(f"Máquina de la pestaña 12: {tm['mt'].nombre or 'sin nombre'}",
+                                            weight=ft.FontWeight.BOLD)] + tablas_de_codificacion(cod, w, binaria))
+        resultado_u2.controls, ciclo_u.controls = [], []
+        ux["cmp"] = None
+        page.update()
+
+    def leer_pareja_u():
+        """(máquina, cadena, ⟨M, w⟩ en binario o None) a partir del cuadro de texto, según el esquema."""
+        texto = campo_pareja_u.value or ""
+        if esquema_u.value == BINARIA:
+            codigo, w = separar_pareja(texto)
+            return decodificar_mt(codigo), decodificar_cadena(w), codigo + "111" + w
+        mt, w = decodificar_unaria(texto)
+        return mt, w, None
+
+    def decodificar_u(e=None):
+        try:
+            mt, w, _ = leer_pareja_u()
+        except CodificacionInvalida as err:
+            return fallo_u(err)
+        error_u.value = ""
+        ux["decodificada"] = mt
+        codificacion_u.controls = [
+            ft.Text(f"Máquina que describe la codificación ({len(mt.estados)} estados, {len(mt.transiciones)} "
+                    f"transiciones) y entrada w = {mostrar_cadena(w)}. Los nombres originales no forman parte del "
+                    "código: los estados son q1, q2, … y los símbolos se nombran por su número.",
+                    weight=ft.FontWeight.BOLD),
+            ft.Text(mt.resumen(), selectable=True, font_family="monospace", size=12),
+            ft.Row([tabla_de_filas(mt.tabla_delta())], scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    def usar_decodificada_u(e):
+        if ux["decodificada"] is None:
+            avisar("Primero pulse Decodificar.", error=True)
+            return
+        fijar_mt(ux["decodificada"], "La máquina decodificada quedó cargada en la pestaña 12.")
+        page.update()
+
+    def ejecutar_u(e=None):
+        limite_m, limite_u = limites_u()
+        try:
+            mt, w, pareja = leer_pareja_u()
+            # U lee la codificación binaria. Si se dio la unaria, la máquina se vuelve a codificar en binario.
+            cmp = (comparar_pareja(pareja, limite_m, limite_u) if pareja is not None
+                   else comparar_con_universal(mt, w, limite_m, limite_u))
+        except CodificacionInvalida as err:
+            return fallo_u(err)
+        error_u.value = ""
+        ux["cmp"], ux["aplicadas"], ux["i"] = cmp, transiciones_aplicadas(cmp), 0
+        u = cmp.universal
+        color = {MT_ACEPTA: ft.Colors.GREEN_800, MT_INCONCLUSO: ft.Colors.ORANGE_800}.get(u.resultado,
+                                                                                         ft.Colors.RED_800)
+        resultado_u2.controls = [
+            ft.Text(f"U {u.resultado.upper()} ⟨M, w⟩: dio {u.pasos_u} pasos y quedó en su estado «{u.estado_u}»; "
+                    f"en ellos simuló {u.pasos_m} pasos de M.", size=17, weight=ft.FontWeight.BOLD, color=color),
+            ft.Text(f"Simulación directa de M: {cmp.directa.resultado} en {cmp.directa.pasos} pasos, cinta final "
+                    f"{cmp.directa.cinta or '(en blanco)'}. "
+                    + ("U y la simulación directa coinciden en el resultado y en cada descripción instantánea."
+                       if cmp.coinciden else "U Y LA SIMULACIÓN DIRECTA NO COINCIDEN."),
+                    weight=ft.FontWeight.BOLD, color=ft.Colors.BLACK if cmp.coinciden else ft.Colors.RED_800),
+            ft.Text(f"U es siempre la misma máquina: {u_fija.cintas} cintas, {len(u_fija.estados)} estados y "
+                    f"{len(u_fija.transiciones)} transiciones sobre el alfabeto {{0, 1, B}}. Lo único que recibió es "
+                    f"la cadena de {len(u.pareja)} bits de su cinta 1."
+                    + ("" if pareja is not None else " (Se dio el esquema unario: la máquina se decodificó y se "
+                                                     "volvió a codificar en binario, que es lo que U lee.)"),
+                    italic=True)]
+        mostrar_ciclo_u()
+
+    def mover_u(delta):
+        def accion(e):
+            if ux["cmp"] is None:
+                avisar("Primero pulse Ejecutar en U.", error=True)
+                return
+            ux["i"] = max(0, min(len(ux["cmp"].universal.ciclos) - 1, ux["i"] + delta))
+            mostrar_ciclo_u()
+        return accion
+
+    def mostrar_ciclo_u():
+        cmp = ux["cmp"]
+        u, cod, i = cmp.universal, cmp.codificacion, ux["i"]
+        if not u.ciclos:
+            ciclo_u.controls = [ft.Text("U no alcanzó a terminar la preparación con ese límite de pasos.")]
+            page.update()
+            return
+        e = u.ciclos[i]
+        cfg = e.configuracion(cod)
+        blanco = cod.maquina.blanco
+
+        def casilla(simbolo, k):
+            cabeza = k == cfg.cabeza
+            return ft.Container(
+                ft.Text(simbolo, size=17, weight=ft.FontWeight.BOLD if cabeza else None), width=34, height=34,
+                alignment=ft.Alignment.CENTER, bgcolor=ft.Colors.AMBER_300 if cabeza else ft.Colors.WHITE,
+                border=ft.Border.all(2 if cabeza else 1,
+                                     ft.Colors.DEEP_ORANGE_700 if cabeza else ft.Colors.GREY_400))
+
+        aplicada = ux["aplicadas"][i]
+        ultimo = i == len(u.ciclos) - 1
+        if e.estado == 2:
+            sigue = "La cinta 3 contiene 00 (q₂, el estado de aceptación): U pasa a «acepta» y se detiene."
+        elif aplicada is None:
+            sigue = ("Ningún código de la cinta 1 empieza con este estado y este símbolo: U llega al 111, M no "
+                     "tiene transición y U pasa a «rechaza».")
+        else:
+            numero, codigo = aplicada
+            t = cod.transiciones[numero - 1][0]
+            sigue = (f"U recorre la cinta 1 hasta el código n.º {numero}, {codigo}, que es {t}: escribe el estado "
+                     f"nuevo en la cinta 3, cambia la celda leída y mueve la cabeza de M.")
+            if ultimo and u.resultado == MT_INCONCLUSO:
+                sigue += " (Se alcanzó el límite de pasos de U antes de terminar este ciclo.)"
+        directa = cmp.descripciones_directas[i] if i < len(cmp.descripciones_directas) else "—"
+        propia = cmp.descripciones_universal[i]
+        ciclo_u.controls = [
+            ft.Text(f"Ciclo {i} de {len(u.ciclos) - 1} (paso {i} de M; U lleva {e.paso_u} pasos)", size=16,
+                    weight=ft.FontWeight.BOLD),
+            ft.Text(f"cinta 1 (⟨M, w⟩, no cambia): {len(u.pareja)} bits\n"
+                    f"cinta 2 (izquierda de la cabeza de M): {e.cintas[1] or '(en blanco)'}\n"
+                    f"cinta 3 (estado de M):                 {e.cintas[2] or '(en blanco)'}   = q{e.estado}"
+                    f" = {cfg.estado}\n"
+                    f"cinta 4 (celda leída y derecha):       {e.cintas[3] or '(en blanco)'}",
+                    selectable=True, font_family="monospace", size=13),
+            ft.Text("La cinta de M que U tiene guardada (decodificada de las cintas 2 y 4):"),
+            ft.Row([casilla(x, k) for k, x in enumerate(cfg.cinta)], spacing=2, wrap=True),
+            ft.Text(f"Descripción instantánea según U: {propia}      Simulación directa: {directa}      "
+                    + ("Iguales." if propia == directa else "DISTINTAS."), selectable=True,
+                    font_family="monospace", size=13),
+            ft.Text(sigue, width=900),
+            ft.Text("Todos los ciclos" + (" (primeros 200)" if len(u.ciclos) > 200 else "") + ":",
+                    weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(cmp.tabla(), i if i < 200 else None)], scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    def generar_reporte_u(e=None):
+        if tm["mt"] is None:
+            avisar("Primero defina o cargue una máquina en la pestaña 12.", error=True)
+            return
+        cadenas = leer_cadenas(campo_cadenas_u.value)
+        if not cadenas:
+            avisar("Escriba al menos una cadena (λ para la vacía).", error=True)
+            return
+        limite_m, limite_u = limites_u()
+        try:
+            comparaciones = reporte_universal(tm["mt"], cadenas, limite_m, limite_u)
+        except CodificacionInvalida as err:
+            return fallo_u(err)
+        error_u.value = ""
+        ux["reporte"] = reporte_universal_markdown(tm["mt"], comparaciones, limite_m, limite_u)
+        iguales = sum(c.coinciden for c in comparaciones)
+        reporte_u.controls = [
+            ft.Text(f"{tm['mt'].nombre or 'Máquina de la pestaña 12'}: U y la simulación directa coinciden en "
+                    f"{iguales} de {len(comparaciones)} cadenas.", weight=ft.FontWeight.BOLD,
+                    color=ft.Colors.GREEN_800 if iguales == len(comparaciones) else ft.Colors.RED_800),
+            ft.Row([tabla_de_filas(tabla_reporte_universal(comparaciones))], scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    async def guardar_reporte_u(e):
+        if not ux["reporte"]:
+            avisar("Primero genere el reporte.", error=True)
+            return
+        await guardar_archivo(f"reporte-universal-{tm['mt'].nombre or 'maquina'}.md", ux["reporte"].encode("utf-8"))
+
+    async def guardar_codificacion_u(e):
+        if not (campo_pareja_u.value or "").strip():
+            avisar("No hay ninguna codificación que guardar.", error=True)
+            return
+        await guardar_archivo("codificacion.txt", campo_pareja_u.value.strip().encode("utf-8"))
+
+    pestana_universal = ft.Column([
+        ft.Text("Máquina de Turing universal (Práctica 9)", size=20, weight=ft.FontWeight.BOLD),
+        ft.Text("U es una sola máquina de Turing, con una tabla de transiciones fija, que recibe la descripción de "
+                "otra máquina M y una entrada w como una cadena ⟨M, w⟩ y se comporta como M con w: acepta si M "
+                "acepta, rechaza si M rechaza y no se detiene si M no se detiene.", italic=True),
+        ft.Row([esquema_u, campo_w_u2], wrap=True),
+        ft.Row([ft.FilledButton("Codificar la máquina de la pestaña 12", icon=ft.Icons.DATA_ARRAY,
+                                on_click=codificar_u),
+                ft.Button("Decodificar", icon=ft.Icons.TRANSLATE, on_click=decodificar_u),
+                ft.Button("Usar la máquina decodificada en la pestaña 12", icon=ft.Icons.OPEN_IN_NEW,
+                          on_click=usar_decodificada_u),
+                ft.Button("Guardar la codificación (.txt)", icon=ft.Icons.SAVE, on_click=guardar_codificacion_u)],
+               wrap=True),
+        campo_pareja_u,
+        error_u, codificacion_u,
+        ft.Divider(),
+        ft.Text("Ejecución en U", size=18, weight=ft.FontWeight.BOLD),
+        ft.Row([campo_lim_m_u, campo_lim_u_u,
+                ft.FilledButton("Ejecutar en U", icon=ft.Icons.MEMORY, on_click=ejecutar_u),
+                ft.Button("Primer ciclo", icon=ft.Icons.RESTART_ALT, on_click=mover_u(-10 ** 9)),
+                ft.Button("Ciclo anterior", icon=ft.Icons.NAVIGATE_BEFORE, on_click=mover_u(-1)),
+                ft.Button("Ciclo siguiente", icon=ft.Icons.NAVIGATE_NEXT, on_click=mover_u(1)),
+                ft.Button("Último ciclo", icon=ft.Icons.SKIP_NEXT, on_click=mover_u(10 ** 9))], wrap=True),
+        resultado_u2, ciclo_u,
+        ft.Divider(),
+        ft.Text("Reporte: la máquina de la pestaña 12 en U y directamente", size=18, weight=ft.FontWeight.BOLD),
+        campo_cadenas_u,
+        ft.Row([ft.FilledButton("Generar reporte", icon=ft.Icons.FACT_CHECK, on_click=generar_reporte_u),
+                ft.Button("Guardar reporte (.md)", icon=ft.Icons.SAVE, on_click=guardar_reporte_u)], wrap=True),
+        reporte_u,
+    ], spacing=10)
+
     pestanas = ft.Tabs(
-        length=12,
+        length=13,
         selected_index=0,
         content=ft.Column([
             ft.TabBar(tabs=[ft.Tab(label="1. Definir"), ft.Tab(label="2. Autómata"),
@@ -2299,7 +2569,8 @@ def main(page: ft.Page):
                             ft.Tab(label="7. Autómata → ER"), ft.Tab(label="8. Validadores"),
                             ft.Tab(label="9. Dibujo y simulación"), ft.Tab(label="10. Autómata de pila"),
                             ft.Tab(label="11. GIC ↔ autómata de pila"),
-                            ft.Tab(label="12. Máquina de Turing")]),
+                            ft.Tab(label="12. Máquina de Turing"),
+                            ft.Tab(label="13. Máquina universal")]),
             ft.TabBarView(controls=[
                 ft.Container(ft.Column([pestana_definir], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([vista], scroll=ft.ScrollMode.AUTO), padding=10),
@@ -2313,6 +2584,7 @@ def main(page: ft.Page):
                 ft.Container(ft.Column([pestana_pila], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_equivalencia], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_turing], scroll=ft.ScrollMode.AUTO), padding=10),
+                ft.Container(ft.Column([pestana_universal], scroll=ft.ScrollMode.AUTO), padding=10),
             ], expand=True),
         ], expand=True),
         expand=True,

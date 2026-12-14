@@ -30,8 +30,9 @@ import javax.swing.SwingUtilities;
  *
  * Entrada: TSV con renglones
  *     archivo.jff  modo  cadenas  recorridos  carpeta de salida  límite de pasos
- * donde «modo» es «lenguaje» (Input > Multiple Run), «funcion» (Input > Multiple Run (Transducer))
- * o «ninguno» (no se abre la tabla, para las máquinas que no se detienen); «cadenas» son las
+ * donde «modo» es «lenguaje» (Input > Multiple Run), «funcion» (Input > Multiple Run (Transducer)),
+ * «ninguno» (no se abre la tabla, para las máquinas que no se detienen) o «abrir» (solo se intenta
+ * abrir el archivo; si JFLAP no puede, el error queda en error.txt); «cadenas» son las
  * entradas separadas por comas (λ es la vacía) y «recorridos» una lista «clave=cadena:n» separada
  * por comas: la cadena que se recorre con Input > Step y cuántas veces se pulsa Step.
  *
@@ -53,6 +54,12 @@ public class JflapTuring {
     static final int ANCHO = 1000, ALTO = 640;
     static final double ESCALA = 0.6;
     static final char BLANCO = automata.turing.Tape.BLANK;
+    /** Respuesta al diálogo «Type of Turing machine»: 0 = Standard, 1 = with Building Blocks (-Dtipo=1). */
+    static final int TIPO = Integer.getInteger("tipo", 0);
+    /** Con -Dsalida=true, corridas.tsv incluye lo que JFLAP toma como salida (de la cabeza 1 al primer blanco). */
+    static final boolean SALIDA = Boolean.getBoolean("salida");
+    /** Segundos que se espera a que Multiple Run termine (-Despera=N). */
+    static final int ESPERA = Integer.getInteger("espera", 60);
 
     static <T> void buscar(Container c, Class<T> tipo, List<T> encontrados) {
         for (Component h : c.getComponents()) {
@@ -115,7 +122,11 @@ public class JflapTuring {
                         if (tieneEtiqueta(c, "What type of Turing machine")) {
                             w.setLocation(-4000, -4000);
                             AbstractButton ok = boton(c, "OK");
-                            SwingUtilities.invokeAndWait(ok::doClick);
+                            List<javax.swing.JComboBox> listas = todos(c, javax.swing.JComboBox.class);
+                            SwingUtilities.invokeAndWait(() -> {
+                                if (!listas.isEmpty()) listas.get(0).setSelectedIndex(TIPO);
+                                ok.doClick();
+                            });
                         } else if (boton(c, "Yes") != null && todos(c, JTextField.class).isEmpty()) {
                             // «… configurations have been generated. Should we continue?»
                             AbstractButton si = boton(c, "Yes");
@@ -157,7 +168,7 @@ public class JflapTuring {
         AbstractButton correr = boton(panel, "Run Inputs");
         SwingUtilities.invokeLater(correr::doClick);
         int resultado = tabla.getModel().getColumnCount() - 1;
-        for (int intento = 0; intento < 300; intento++) {
+        for (int intento = 0; intento < ESPERA * 5; intento++) {
             Thread.sleep(200);
             Object ultimo = tabla.getModel().getValueAt(cadenas.length - 1, resultado);
             if (ultimo != null && !ultimo.toString().isEmpty()) break;
@@ -198,6 +209,7 @@ public class JflapTuring {
         try (PrintWriter s = new PrintWriter(new File(carpeta, "corridas.tsv"), "UTF-8")) {
             s.print("cadena\tJFLAP\tpasos\testado");
             for (int k = 1; k <= cintas; k++) s.print("\tcinta" + k);
+            if (SALIDA) s.print("\tsalida");
             s.print("\n");
             for (String cadena : cadenas) {
                 automata.turing.TMSimulator sim = new automata.turing.TMSimulator(aut);
@@ -209,11 +221,12 @@ public class JflapTuring {
                     if (pasos >= limite) break;
                     List<automata.Configuration> sig = sim.stepConfiguration(c);
                     if (sig.isEmpty() || ((automata.turing.TMConfiguration) sig.get(0)).isHalted()) { como = "Reject"; break; }
-                    c = (automata.turing.TMConfiguration) sig.get(0);
+                    c = (automata.turing.TMConfiguration) sig.get(sig.size() - 1);
                     pasos++;
                 }
                 s.print(visible(cadena) + "\t" + como + "\t" + pasos + "\t" + c.getCurrentState().getName());
                 for (automata.turing.Tape t : c.getTapes()) s.print("\t" + recortar(t.getContents()));
+                if (SALIDA) s.print("\t" + c.getTapes()[0].getOutput());
                 s.print("\n");
             }
         }
@@ -290,7 +303,18 @@ public class JflapTuring {
 
     static void uno(String jff, String modo, String[] cadenas, String[] recorridos, File carpeta, int limite) throws Exception {
         carpeta.mkdirs();
-        automata.Automaton aut = (automata.Automaton) new file.XMLCodec().decode(new File(jff), null);
+        automata.Automaton aut;
+        try {
+            aut = (automata.Automaton) new file.XMLCodec().decode(new File(jff), null);
+        } catch (Throwable e) {
+            // El archivo no se pudo abrir en esta versión de JFLAP: se deja constancia del error.
+            try (PrintWriter s = new PrintWriter(new File(carpeta, "error.txt"), "UTF-8")) {
+                s.print("JFLAP 7.1 no pudo abrir " + new File(jff).getName() + ":\n" + e + "\n");
+                for (int k = 0; k < Math.min(8, e.getStackTrace().length); k++) s.print("\tat " + e.getStackTrace()[k] + "\n");
+            }
+            if (modo.equals("abrir")) return;
+            throw e;
+        }
         int cintas = ((automata.turing.TuringMachine) aut).tapes();
         JFrame[] marco = new JFrame[1];
         SwingUtilities.invokeAndWait(() -> marco[0] = gui.environment.FrameFactory.createFrame((Serializable) aut));

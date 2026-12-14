@@ -1,0 +1,8 @@
+maquina	cadena	directa	pasos	entrada
+ejemplo del informe	0001	se detiene en el estado final		01010101001101001001010011101010100
+ejemplo del informe	0101	se detiene en el estado final		010101010011010010010100111010010100
+ejemplo del informe	0001	se detiene en el estado final		01010100100110010101001001100100100100010011101010100
+ejemplo del informe	0101	la ejecución se interrumpe		010101001001100101010010011001001001000100111010010100
+δ(Q1, 0) = (Q1, 0, R)	00			0101010100111010
+δ(Q1, 0) = (Q1, 0, R)	01			01010101001110100
+δ(Q1, 0) = (Q1, 0, R)	λ			0101010100111

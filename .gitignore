@@ -27,3 +27,6 @@ Thumbs.db
 
 # Clases compiladas de las herramientas Java
 build/
+
+# Repositorios de terceros que descarga herramientas/practica9_repos.py (no se redistribuyen)
+externos/

@@ -1,0 +1,3 @@
+# ciclo: entrada de la máquina universal de una cinta (esquema unario) para cada cadena
+# ⟨M⟩ = D101101011011D1010101011F11
+aa	11011D101101011011D1010101011F11
