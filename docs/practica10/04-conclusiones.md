@@ -17,9 +17,10 @@
   codifica. Los hobbits y los ogros admiten dos lenguajes distintos (las soluciones y las instancias con
   solución), y la elección de la codificación (unario o binario) cambia la respuesta sobre la eficiencia en los
   jarrones.
-* **Una herramienta en el teléfono.** AUTECH solo existe para Android. Para que el reporte se pudiera revisar y
-  reproducir sin la aplicación, cada máquina se dejó también como tupla y tabla en Markdown, como archivo de
-  texto y en formato de JFLAP, y se ejecutó con el simulador del repositorio.
+* **Una corrida que no termina, en un simulador.** En JFLAP, *Multiple Run* sirve para las cadenas con las que
+  la máquina se detiene; con las variantes hubo que usar *Step* y cortar la corrida a un número fijo de pasos.
+  Para que el reporte se pueda revisar sin JFLAP, cada máquina se dejó también como tupla y tabla en Markdown y
+  como archivo de texto, y se ejecutó con el simulador del repositorio.
 
 ## Aprendizajes
 
@@ -65,11 +66,10 @@ W. H. Freeman. ISBN 978-0-7167-1045-5.
 Hopcroft, J. E., Motwani, R., & Ullman, J. D. (2007). *Introduction to automata theory, languages, and
 computation* (3.ª ed.). Pearson Addison-Wesley. ISBN 978-0-321-45536-9.
 
-Hurtado Avilés, G. (s.f.). *AUTECH* [Aplicación móvil]. Google Play.
-https://play.google.com/store/apps/details?id=ovh.gabrielhuav.autech
-
 Rice, H. G. (1953). Classes of recursively enumerable sets and their decision problems. *Transactions of the
 American Mathematical Society, 74*(2), 358–366. https://doi.org/10.1090/S0002-9947-1953-0053041-6
+
+Rodger, S. H. (s.f.). *JFLAP* (versión 7.1) [Software]. Duke University. https://www.jflap.org/
 
 Russell, S., & Norvig, P. (2021). *Artificial intelligence: A modern approach* (4.ª ed.). Pearson. ISBN
 978-0-13-461099-3.

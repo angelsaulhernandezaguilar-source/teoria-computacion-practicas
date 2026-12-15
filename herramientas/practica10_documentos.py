@@ -2,8 +2,8 @@
 
 Las tuplas, las tablas de transición, las corridas y los modelos se calculan con el software
 (practica10_catalogo.py, src/turing.py, src/problemas.py y src/compilador.py). Las capturas de
-AUTECH se toman en el teléfono y se guardan en evidencias/practica10/autech/ con los nombres
-que indica evidencias/practica10/autech/LEEME.md; si falta alguna, el documento lo señala.
+JFLAP 7.1 las genera herramientas/practica10_jflap.py en evidencias/practica10/jflap/; si falta
+alguna, el documento lo señala.
 
     python herramientas/practica10_documentos.py
 """
@@ -18,10 +18,9 @@ from problemas import (ACCIONES_JARRONES, NOMBRE_VIAJE, Mochila, automata_hobbit
 from turing import ACEPTA, INCONCLUSO, Simulacion
 
 DOCS = RAIZ / "docs" / "practica10"
-AUTECH = RAIZ / "evidencias" / "practica10" / "autech"
-EVID = "../../evidencias/practica10/autech"
+JFLAP = RAIZ / "evidencias" / "practica10" / "jflap"
+EVID = "../../evidencias/practica10/jflap"
 VOLVER = "[← Volver al índice](../../README.md)"
-EXTENSIONES = (".png", ".jpg", ".jpeg", ".webp")
 
 
 def tabla_md(filas, codigo=()):
@@ -33,21 +32,30 @@ def tabla_md(filas, codigo=()):
     return "\n".join(lineas)
 
 
-def captura(nombre, pie):
-    """La imagen si ya está en la carpeta de evidencias; si no, el aviso de que falta."""
-    for ext in EXTENSIONES:
-        if (AUTECH / (nombre + ext)).exists():
-            return f"![{pie}]({EVID}/{nombre}{ext})\n\n*{pie}.*"
-    return f"> **Captura pendiente** (`evidencias/practica10/autech/{nombre}.png`): {pie}."
+def captura(ruta, pie):
+    """La imagen de evidencias/practica10/jflap/<ruta>.png si ya se generó; si no, el aviso de que falta."""
+    if (JFLAP / f"{ruta}.png").exists():
+        return f"![{pie}]({EVID}/{ruta}.png)\n\n*{pie}.*"
+    return f"> **Captura pendiente** (`evidencias/practica10/jflap/{ruta}.png`): {pie}."
 
 
-def observacion(nombre):
-    """Lo que se anotó al usar AUTECH (evidencias/practica10/autech/<nombre>.md), si ya se escribió."""
-    ruta = AUTECH / f"{nombre}.md"
-    if ruta.exists():
-        return ruta.read_text(encoding="utf-8").strip()
-    return (f"> **Observación pendiente** (`evidencias/practica10/autech/{nombre}.md`): lo que muestra AUTECH "
-            f"al simular esta cadena.")
+def observacion(nombre, w):
+    """Lo que hizo JFLAP con la variante, leído de paso-ciclo.tsv y corridas.tsv."""
+    pasos, corridas_jflap = JFLAP / nombre / "paso-ciclo.tsv", JFLAP / nombre / "corridas.tsv"
+    if not pasos.exists() or not corridas_jflap.exists():
+        return (f"> **Observación pendiente** (`evidencias/practica10/jflap/{nombre}/corridas.tsv`): lo que "
+                f"muestra JFLAP al simular esta cadena.")
+    ultimo = pasos.read_text(encoding="utf-8").splitlines()[-1].split("\t")
+    filas = [r.split("\t") for r in corridas_jflap.read_text(encoding="utf-8").splitlines()[1:]]
+    assert ultimo[-1] == "activa" and all(f[1] == "Running" for f in filas), nombre
+    lista = ", ".join(f"`{f[0]}`" for f in filas)
+    return (f"Con *Input > Step*, JFLAP avanza una configuración cada vez que se pulsa *Step*. Después de "
+            f"{ultimo[0]} pulsaciones con `{w}`, la configuración seguía activa en {ultimo[1]}: JFLAP no la marcó "
+            f"como aceptada ni como detenida, y la cabeza estaba cada vez más lejos de la entrada "
+            f"([`paso-ciclo.tsv`]({EVID}/{nombre}/paso-ciclo.tsv)). Con el simulador de JFLAP, las corridas de "
+            f"{lista} se cortaron a los {filas[0][2]} pasos y las {len(filas)} seguían en ejecución, en "
+            f"{filas[0][3]} ([`corridas.tsv`]({EVID}/{nombre}/corridas.tsv)). JFLAP no dice que la máquina no se "
+            f"detiene: solo sigue produciendo configuraciones mientras se le pida.")
 
 
 def cadena(w):
@@ -234,7 +242,7 @@ def seccion_problema(k, p):
         f"## 1.{k}. Problema {k}: {p.lenguaje}", "",
         f"**Problema de decisión.** {p.pregunta} El lenguaje asociado es {p.lenguaje}. Sale del ejercicio "
         f"{p.origen[3:]} de la Lista 7; la máquina es la que se construyó en la Práctica 8 "
-        f"([`turing/practica8/{p.origen}.jff`](../../turing/practica8/{p.origen}.jff)), capturada ahora en AUTECH.",
+        f"([`turing/practica8/{p.origen}.jff`](../../turing/practica8/{p.origen}.jff)), ejecutada ahora en JFLAP 7.1.",
         "",
         f"### 1.{k}.1. La máquina", "",
         "M = (Q, Σ, Γ, δ, q0, B, F), con:", "", tupla(d), "", tabla_delta(d), "",
@@ -242,7 +250,7 @@ def seccion_problema(k, p):
         f"[`turing/practica10/{d.nombre}.txt`](../../turing/practica10/{d.nombre}.txt), y en el formato de JFLAP "
         f"en [`{d.nombre}.jff`](../../turing/practica10/{d.nombre}.jff).", "",
         "Diagrama de estados (cada flecha: símbolo leído / símbolo escrito, movimiento):", "", mermaid_mt(d), "",
-        captura(f"{p.clave}-definicion", f"La máquina capturada en la pestaña Definición de AUTECH ({p.lenguaje})"),
+        captura(f"{d.nombre}/diagrama", f"La máquina en el editor de JFLAP 7.1 ({p.lenguaje})"),
         "",
         f"### 1.{k}.2. Estados, transiciones, aceptación y rechazo", "",
         tabla_md([["Estado", "Qué significa estar en él", "Qué hace"]] + ESTADOS[p.clave]), "",
@@ -254,17 +262,19 @@ def seccion_problema(k, p):
         f"Casos límite: {p.limites}", "",
         corridas(p, d, todas), "",
         f"Con las {len(todas)} cadenas la máquina se detuvo; la corrida más larga fue de {peor} pasos.", "",
+        captura(f"{d.nombre}/multiple", f"JFLAP, Input > Multiple Run: las {len(todas)} cadenas, con Accept o Reject"),
+        "",
+        f"Lo que respondió JFLAP con cada cadena (resultado, pasos, estado y cinta finales) está en "
+        f"[`corridas.tsv`]({EVID}/{d.nombre}/corridas.tsv) y coincide con la tabla.", "",
         f"**Corrida aceptada: {cadena(si)}** ({r_si.pasos} pasos; termina en {r_si.config.estado}). "
         "Descripciones instantáneas (el estado se escribe antes del símbolo que lee la cabeza):", "",
         traza(d, si), "",
-        captura(f"{p.clave}-acepta-simulacion", f"AUTECH, pestaña Simulación: la cadena {si} es aceptada"), "",
-        captura(f"{p.clave}-acepta-grafo", f"AUTECH, pestaña Grafo: la corrida de {si} termina en qf"), "",
+        captura(f"{d.nombre}/paso-si", f"JFLAP, Input > Step: la corrida de {si} termina en qf y es aceptada"), "",
         f"**Corrida rechazada: {cadena(no)}** ({r_no.pasos} pasos; se detiene en {r_no.config.estado} leyendo "
         f"`{r_no.config.simbolo}`, donde δ no está definida).", "",
         traza(d, no), "",
-        captura(f"{p.clave}-rechaza-simulacion", f"AUTECH, pestaña Simulación: la cadena {no} es rechazada"), "",
-        captura(f"{p.clave}-rechaza-grafo",
-                f"AUTECH, pestaña Grafo: la corrida de {no} se detiene en {r_no.config.estado}"), "",
+        captura(f"{d.nombre}/paso-no",
+                f"JFLAP, Input > Step: la corrida de {no} se detiene en {r_no.config.estado} y es rechazada"), "",
         f"### 1.{k}.4. Por qué la máquina se detiene con toda entrada", "",
         f"Las {len(todas)} simulaciones solo muestran {len(todas)} casos; Σ* es infinito. La detención se "
         "justifica con un argumento que vale para cualquier w.", "", DETENCION[p.clave], "",
@@ -297,9 +307,10 @@ def seccion_problema(k, p):
         "máquina seguía en q1 con la cabeza cada vez más lejos. Ningún número de pasos simulados permite "
         "distinguir, mirando solo la simulación, entre «no se detiene» y «todavía no se ha detenido»: por eso hace "
         "falta el argumento de arriba.", "",
-        captura(f"{p.clave}-ciclo-simulacion",
-                f"AUTECH, pestaña Simulación: la variante con la cadena {ciclo}, que no pertenece al lenguaje"), "",
-        "**Lo que muestra la herramienta.**", "", observacion(f"{p.clave}-ciclo"), "",
+        captura(f"{v.nombre}/paso-ciclo",
+                f"JFLAP, Input > Step: los primeros pasos de la variante con la cadena {ciclo}, que no pertenece "
+                f"al lenguaje"), "",
+        "**Lo que muestra la herramienta.**", "", observacion(v.nombre, ciclo), "",
     ]
     return "\n".join(lineas)
 
@@ -347,11 +358,12 @@ def ejercicio1():
         "* **Tres resultados posibles.** Con una entrada, una máquina de Turing puede *aceptar*, *rechazar* o *no "
         "detenerse*. Reconocer un lenguaje solo exige aceptar sus cadenas; decidirlo exige, además, detenerse con "
         "todas las demás.",
-        "* **Herramientas.** Las máquinas se capturaron en AUTECH (*Herramientas > Máquina de Turing*, pestañas "
-        "*Definición*, *Simulación* y *Grafo*). Las tablas de pasos y las descripciones instantáneas de este "
-        "documento las calcula el simulador del repositorio (`src/turing.py`, Práctica 8) con la misma "
-        "definición; así cualquier persona puede reconstruir y volver a ejecutar las máquinas sin la aplicación. "
-        "Las capturas están en [`evidencias/practica10/autech/`](../../evidencias/practica10/autech/).",
+        "* **Herramientas.** Las máquinas se ejecutaron en JFLAP 7.1 (*Input > Multiple Run* para todas las "
+        "cadenas e *Input > Step* para las corridas paso a paso). En JFLAP el blanco se dibuja □; en este "
+        "documento se escribe B. Las tablas de pasos y las descripciones instantáneas de este documento las "
+        "calcula el simulador del repositorio (`src/turing.py`, Práctica 8) con la misma definición; así "
+        "cualquier persona puede reconstruir y volver a ejecutar las máquinas sin JFLAP. Las capturas y lo que "
+        "respondió JFLAP están en [`evidencias/practica10/jflap/`](../../evidencias/practica10/jflap/).",
         "",
     ]
     for k, p in enumerate(PROBLEMAS, 1):
@@ -375,7 +387,7 @@ def ejercicio1():
         "reconoce la máquina universal de la Práctica 9) pero no es decidible (Sipser, 2013, teorema 4.11): "
         "ninguna máquina que lo reconozca puede detenerse con todas las entradas. Ahí «no detenerse» es "
         "inevitable.",
-        "* Una simulación, en AUTECH o en cualquier otra herramienta, puede **confirmar** una aceptación o un "
+        "* Una simulación, en JFLAP o en cualquier otra herramienta, puede **confirmar** una aceptación o un "
         "rechazo (basta ver que la máquina se detiene), pero **no puede confirmar** que una máquina no se "
         "detiene: solo muestra que no se ha detenido todavía. La detención con toda entrada se demuestra con un "
         "argumento, como la medida μ de las secciones 1.1.4 y 1.2.4; la no detención, con un invariante, como el "
@@ -596,11 +608,12 @@ def ejercicio2():
         "estructura es una gráfica, y como cada viaje se puede deshacer con el mismo viaje en sentido contrario, "
         "la gráfica es **no dirigida**.", "",
         "```mermaid\n" + mermaid(aut_h) + "\n```", "",
-        "Este autómata se puede capturar en AUTECH (*Herramientas > Autómatas finitos*) con la tabla de arriba: "
-        "16 estados y 5 símbolos.", "",
-        captura("hobbits-afd", "El autómata de los hobbits y los ogros en AUTECH (opcional)"), "",
+        "El autómata, con sus 16 estados y 5 símbolos, está en formato de JFLAP en "
+        "[`automatas/practica10/hobbits.jff`](../../automatas/practica10/hobbits.jff).", "",
         f"La búsqueda en anchura encuentra la solución más corta, de **{len(acciones_h)} viajes**: la palabra "
         f"`{''.join(acciones_h)}`.", "", tabla_md(pasos_h), "",
+        captura("hobbits/paso-si", f"JFLAP, Input > Step with Closure: el autómata recorre la solución "
+                                   f"{''.join(acciones_h)} y termina en el estado de aceptación 00D"), "",
         "Las pruebas comprueban que el autómata acepta exactamente las soluciones (lo comparan, con las 97 656 "
         "palabras de longitud ≤ 7, contra una función que aplica las reglas directamente), que no hay soluciones "
         "de menos de 11 viajes y que hay exactamente cuatro de 11.", "",
@@ -775,15 +788,17 @@ def ejercicio3():
         "cualquier dígito):", "",
         bloque(ER_IDENTIFICADOR), "",
         "El AFD mínimo que la reconoce, obtenido con el software (`de_expresion_a_minimo`, Práctica 4) y "
-        "construido en AUTECH, es M = ({inicio, ident, error}, {l, d, _}, δ, inicio, {ident}):", "",
+        "abierto en JFLAP, es M = ({inicio, ident, error}, {l, d, _}, δ, inicio, {ident}):", "",
         tabla_md(tabla_aut), "",
         "```mermaid\n" + mermaid(aut, {"l": "l", "d": "d", "_": "_"}) + "\n```", "",
         "* `inicio`: todavía no se ha leído nada. Un dígito lleva a `error`, porque un identificador no puede "
         "empezar con dígito (así se distingue de un número).",
         "* `ident`: lo leído es un identificador; cualquier letra, dígito o guion bajo lo prolonga.",
         "* `error`: estado sumidero.", "",
-        captura("identificador-afd", "El AFD de los identificadores construido en AUTECH"), "",
-        captura("identificador-simulacion", "AUTECH: el AFD acepta ld_ (por ejemplo, x1_) y rechaza dl (1x)"), "",
+        "El autómata está en formato de JFLAP en "
+        "[`automatas/practica10/identificador.jff`](../../automatas/practica10/identificador.jff).", "",
+        captura("identificador/paso-si", "JFLAP, Input > Step with Closure: el AFD acepta ld_ (por ejemplo, x1_)"), "",
+        captura("identificador/paso-no", "JFLAP, Input > Step with Closure: el AFD rechaza dl (por ejemplo, 1x)"), "",
         tabla_md(filas_id), "",
         "Las pruebas comparan este AFD con la expresión regular de Python (`re.fullmatch`) en las 19 608 cadenas "
         "de longitud ≤ 5 sobre siete caracteres representativos: coinciden en todas.", "",
@@ -989,9 +1004,10 @@ CONCLUSIONES = """# Práctica 10 · Conclusiones y referencias
   codifica. Los hobbits y los ogros admiten dos lenguajes distintos (las soluciones y las instancias con
   solución), y la elección de la codificación (unario o binario) cambia la respuesta sobre la eficiencia en los
   jarrones.
-* **Una herramienta en el teléfono.** AUTECH solo existe para Android. Para que el reporte se pudiera revisar y
-  reproducir sin la aplicación, cada máquina se dejó también como tupla y tabla en Markdown, como archivo de
-  texto y en formato de JFLAP, y se ejecutó con el simulador del repositorio.
+* **Una corrida que no termina, en un simulador.** En JFLAP, *Multiple Run* sirve para las cadenas con las que
+  la máquina se detiene; con las variantes hubo que usar *Step* y cortar la corrida a un número fijo de pasos.
+  Para que el reporte se pueda revisar sin JFLAP, cada máquina se dejó también como tupla y tabla en Markdown y
+  como archivo de texto, y se ejecutó con el simulador del repositorio.
 
 ## Aprendizajes
 
@@ -1037,11 +1053,10 @@ W. H. Freeman. ISBN 978-0-7167-1045-5.
 Hopcroft, J. E., Motwani, R., & Ullman, J. D. (2007). *Introduction to automata theory, languages, and
 computation* (3.ª ed.). Pearson Addison-Wesley. ISBN 978-0-321-45536-9.
 
-Hurtado Avilés, G. (s.f.). *AUTECH* [Aplicación móvil]. Google Play.
-https://play.google.com/store/apps/details?id=ovh.gabrielhuav.autech
-
 Rice, H. G. (1953). Classes of recursively enumerable sets and their decision problems. *Transactions of the
 American Mathematical Society, 74*(2), 358–366. https://doi.org/10.1090/S0002-9947-1953-0053041-6
+
+Rodger, S. H. (s.f.). *JFLAP* (versión 7.1) [Software]. Duke University. https://www.jflap.org/
 
 Russell, S., & Norvig, P. (2021). *Artificial intelligence: A modern approach* (4.ª ed.). Pearson. ISBN
 978-0-13-461099-3.
@@ -1057,54 +1072,45 @@ La bibliografía de todas las prácticas está en [docs/bibliografia.md](../bibl
 
 
 def guia():
-    """evidencias/practica10/autech/LEEME.md: qué capturar en AUTECH y con qué nombre guardarlo."""
-    filas = [["Archivo", "Máquina (definición en `turing/practica10/`)", "Qué hacer en AUTECH", "Pestaña"]]
+    """evidencias/practica10/jflap/LEEME.md: qué hay en cada carpeta."""
+    filas = [["Carpeta", "Archivo de JFLAP", "Contenido"]]
     for p in PROBLEMAS:
         d, v = p.decididor().nombre, p.variante().nombre
         filas += [
-            [f"`{p.clave}-definicion.png`", f"`{d}.txt`", "Capturar la máquina", "Definición"],
-            [f"`{p.clave}-acepta-simulacion.png`", f"`{d}.txt`", f"Simular `{p.paso_si}` hasta que acepte",
-             "Simulación"],
-            [f"`{p.clave}-acepta-grafo.png`", f"`{d}.txt`", f"La misma corrida de `{p.paso_si}`", "Grafo"],
-            [f"`{p.clave}-rechaza-simulacion.png`", f"`{d}.txt`", f"Simular `{p.paso_no}` hasta que rechace",
-             "Simulación"],
-            [f"`{p.clave}-rechaza-grafo.png`", f"`{d}.txt`", f"La misma corrida de `{p.paso_no}`", "Grafo"],
-            [f"`{p.clave}-ciclo-simulacion.png`", f"`{v}.txt`",
-             f"Agregar la transición {VARIANTE[p.clave][0]} y simular `{p.ciclo[0]}`", "Simulación"],
-            [f"`{p.clave}-ciclo.md`", f"`{v}.txt`",
-             "Escribir en dos o tres renglones lo que muestra la aplicación con esa cadena (¿avanza sin fin?, "
-             "¿se corta con un límite de pasos?, ¿qué mensaje da?)", "—"],
+            [f"`{d}/`", f"`turing/practica10/{d}.jff`",
+             f"`diagrama.png`; `multiple.png` y `resultado.tsv` (Multiple Run con las "
+             f"{len(p.aceptadas + p.rechazadas)} cadenas); `corridas.tsv` (resultado, pasos, estado y cinta finales "
+             f"de cada cadena); `paso-si` (`{p.paso_si}`, aceptada) y `paso-no` (`{p.paso_no}`, rechazada) con Step"],
+            [f"`{v}/`", f"`turing/practica10/{v}.jff`",
+             f"`diagrama.png`; `paso-ciclo` (los primeros pasos con `{p.ciclo[0]}`, con Step); `corridas.tsv` (las "
+             f"corridas de {', '.join(f'`{w}`' for w in p.ciclo)}, cortadas porque no terminan)"],
         ]
     filas += [
-        ["`identificador-afd.png`", "AFD del Ejercicio 3 (tabla en `docs/practica10/03-compiladores.md`)",
-         "Construir el AFD de tres estados con el alfabeto `l`, `d`, `_`", "Autómatas finitos"],
-        ["`identificador-simulacion.png`", "El mismo AFD", "Simular `ld_` (acepta) y `dl` (rechaza)",
-         "Autómatas finitos"],
-        ["`hobbits-afd.png` (opcional)", "AFD del Ejercicio 2 (sección 2.3)", "Construir el AFD de 16 estados",
-         "Autómatas finitos"],
+        ["`identificador/`", "`automatas/practica10/identificador.jff`",
+         "`paso-si` (`ld_`, aceptada) y `paso-no` (`dl`, rechazada) con Step with Closure; `resultado.tsv` (lo que "
+         "responden JFLAP y el software con nueve cadenas)"],
+        ["`hobbits/`", "`automatas/practica10/hobbits.jff`",
+         "`paso-si` (la solución de 11 viajes) con Step with Closure; `resultado.tsv`"],
     ]
     return "\n".join([
-        "# Capturas de AUTECH (Práctica 10)", "",
-        "AUTECH es una aplicación para Android; las capturas se toman en el teléfono y se copian a esta carpeta "
-        "con los nombres de la tabla (se aceptan `.png`, `.jpg`, `.jpeg` y `.webp`). Después se ejecuta "
-        "`python herramientas/practica10_documentos.py` (con `PYTHONPATH=src`) para que los documentos las "
-        "incluyan.", "",
-        "Simulador: *Herramientas > Máquina de Turing*. Blanco: `B`. Estado inicial: `q0`. Estado de aceptación: "
-        "`qf`.", "", tabla_md(filas), "",
-        "Las demás cadenas de las tablas del Ejercicio 1 se simulan igual; no hace falta capturarlas todas.", "",
+        "# Evidencias de JFLAP 7.1 (Práctica 10)", "",
+        "Las genera `herramientas/practica10_jflap.py` (con `PYTHONPATH=src` y `JFLAP_JAR` definida): abre cada "
+        "archivo en la ventana de JFLAP, ejecuta las cadenas y guarda las capturas y lo que JFLAP respondió. Cada "
+        "`paso-*.png` tiene al lado un `.tsv` con la configuración de cada paso (solo en las máquinas de Turing).",
+        "", tabla_md(filas), "",
     ])
 
 
 def main():
     DOCS.mkdir(parents=True, exist_ok=True)
-    AUTECH.mkdir(parents=True, exist_ok=True)
+    JFLAP.mkdir(parents=True, exist_ok=True)
     salidas = {
         DOCS / "00-introduccion.md": INTRODUCCION.format(volver=VOLVER),
         DOCS / "01-detencion.md": ejercicio1(),
         DOCS / "02-modelado.md": ejercicio2(),
         DOCS / "03-compiladores.md": ejercicio3(),
         DOCS / "04-conclusiones.md": CONCLUSIONES.format(volver=VOLVER),
-        AUTECH / "LEEME.md": guia(),
+        JFLAP / "LEEME.md": guia(),
     }
     for ruta, texto in salidas.items():
         ruta.write_text(texto.rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -1112,7 +1118,7 @@ def main():
     pendientes = sorted({linea.split("`")[1] for texto in salidas.values() for linea in texto.splitlines()
                          if linea.startswith("> **Captura pendiente**") or linea.startswith("> **Observación pend")})
     if pendientes:
-        print(f"Faltan {len(pendientes)} evidencias de AUTECH:")
+        print(f"Faltan {len(pendientes)} evidencias de JFLAP:")
         for nombre in pendientes:
             print("  ", nombre)
 

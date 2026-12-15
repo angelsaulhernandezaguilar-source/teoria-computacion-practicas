@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/formatos.py).-->
+<structure>
+	<!--alfabeto: ["l", "d", "_"]-->
+	<type>fa</type>
+	<automaton>
+		<state id="0" name="inicio">
+			<x>80.0</x>
+			<y>135.0</y>
+			<initial/>
+		</state>
+		<state id="1" name="ident">
+			<x>240.0</x>
+			<y>105.0</y>
+			<final/>
+		</state>
+		<state id="2" name="error">
+			<x>240.0</x>
+			<y>215.0</y>
+		</state>
+		<transition><from>0</from><to>1</to><read>l</read></transition>
+		<transition><from>0</from><to>2</to><read>d</read></transition>
+		<transition><from>0</from><to>1</to><read>_</read></transition>
+		<transition><from>1</from><to>1</to><read>l</read></transition>
+		<transition><from>1</from><to>1</to><read>d</read></transition>
+		<transition><from>1</from><to>1</to><read>_</read></transition>
+		<transition><from>2</from><to>2</to><read>l</read></transition>
+		<transition><from>2</from><to>2</to><read>d</read></transition>
+		<transition><from>2</from><to>2</to><read>_</read></transition>
+	</automaton>
+</structure>

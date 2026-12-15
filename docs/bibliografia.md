@@ -108,9 +108,6 @@ https://doi.org/10.17487/RFC9293
 
 Flet. (2026). *flet 0.86.5* [Paquete de software]. PyPI. https://pypi.org/project/flet/0.86.5/
 
-Hurtado Avilés, G. (s.f.). *AUTECH* [Aplicación móvil]. Google Play. Recuperado el 14 de diciembre de 2026, de
-https://play.google.com/store/apps/details?id=ovh.gabrielhuav.autech
-
 IEEE & The Open Group. (2018). *The Open Group Base Specifications Issue 7, 2018 edition (IEEE Std
 1003.1-2017)*, capítulo 9: Regular expressions. Recuperado el 5 de noviembre de 2026, de
 https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html

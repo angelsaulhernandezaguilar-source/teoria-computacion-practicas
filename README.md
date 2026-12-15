@@ -13,10 +13,9 @@
 ## Práctica 10: detención de máquinas de Turing en problemas decidibles, modelado de problemas y compiladores
 
 La entrega es la confirmación que señala la etiqueta **`practica10`**; las Prácticas 2 a 9 quedaron fijas en
-las etiquetas `practica2` a `practica9`. Las máquinas de Turing se capturan y simulan en **AUTECH**
-(*Herramientas > Máquina de Turing*); para que se puedan reconstruir sin la aplicación, cada una está también
-como tupla y tabla en Markdown, como texto y en formato de JFLAP, y se ejecuta con el simulador de este
-repositorio.
+las etiquetas `practica2` a `practica9`. Las máquinas de Turing se ejecutan en **JFLAP 7.1**
+(*Input > Multiple Run* e *Input > Step*); para que se puedan reconstruir sin JFLAP, cada una está también
+como tupla y tabla en Markdown y como texto, y se ejecuta con el simulador de este repositorio.
 
 ### Índice de documentos y evidencias
 
@@ -32,18 +31,20 @@ repositorio.
 | Carpeta | Contenido |
 |---|---|
 | `turing/practica10/` | Las cuatro máquinas del Ejercicio 1 (dos decididores y dos variantes) como texto (`.txt`) y en formato de JFLAP (`.jff`) |
-| `evidencias/practica10/autech/` | Las capturas de AUTECH (pestañas *Definición*, *Simulación* y *Grafo*) y `LEEME.md`, que dice qué muestra cada una |
+| `automatas/practica10/` | Los autómatas finitos de los identificadores (Ejercicio 3) y de los hobbits y los ogros (Ejercicio 2) en formato de JFLAP |
+| `evidencias/practica10/jflap/` | Las capturas de JFLAP 7.1 (diagrama, *Multiple Run* y *Step*), lo que respondió JFLAP con cada cadena (`.tsv`) y `LEEME.md`, que dice qué hay en cada carpeta |
 | `evidencias/practica10/ci/` | La integración continua de la entrega (Python 3.11, 3.12 y 3.13) |
 | `src/problemas.py` | Ejercicio 2: codificación y decididores de la mochila, los jarrones y los hobbits y los ogros; gráficas de estados, autómatas y diagramas |
 | `src/compilador.py` | Ejercicio 3: AFD de los identificadores, analizador léxico, gramática de expresiones y derivación por la izquierda |
 | `tests/test_practica10.py` | 66 pruebas: los decididores se detienen dentro de la cota con todas las cadenas hasta longitud 7 y 10, las variantes reconocen el mismo lenguaje y no se detienen, y los modelos de los Ejercicios 2 y 3 coinciden con una segunda forma de calcular la respuesta |
-| `herramientas/` | `practica10_catalogo.py` (las máquinas y sus casos) y `practica10_documentos.py` (escribe los documentos e incluye las capturas) |
+| `herramientas/` | `practica10_catalogo.py` (las máquinas y sus casos), `practica10_jflap.py` (ejecuta las máquinas y los autómatas en JFLAP y guarda las capturas) y `practica10_documentos.py` (escribe los documentos e incluye las capturas) |
 
 ### Uso
 
-1. **En AUTECH:** entre como invitado, abra *Herramientas > Máquina de Turing* y capture la máquina con la tabla
-   del [Ejercicio 1](docs/practica10/01-detencion.md) o con `turing/practica10/anbncn.txt`. El blanco es `B`, el
-   estado inicial `q0` y el de aceptación `qf`. Simule las cadenas de las tablas en la pestaña *Simulación*.
+1. **En JFLAP 7.1:** abra `turing/practica10/anbncn.jff` (o las otras tres) y elija *Standard Turing Machine*.
+   El estado inicial es `q0` y el de aceptación `qf`; el blanco se dibuja □. Pruebe las cadenas de las tablas
+   del [Ejercicio 1](docs/practica10/01-detencion.md) con *Input > Multiple Run* o recorra una con
+   *Input > Step*.
 2. **En el software del repositorio:** `python src/app.py`, pestaña **12. Máquina de Turing**; en la lista
    *Máquinas de Turing del repositorio* elija `practica10/anbncn.jff` (o las otras tres).
 3. **Desde Python**, sin interfaz (con `PYTHONPATH=src`):

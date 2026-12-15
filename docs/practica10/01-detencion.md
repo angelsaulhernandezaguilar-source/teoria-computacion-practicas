@@ -9,11 +9,11 @@ Se eligieron dos problemas decidibles definidos por una propiedad matemática, t
 * **Notación.** M = (Q, Σ, Γ, δ, q0, B, F), como en Hopcroft, Motwani y Ullman (2007, §8.2.2). El blanco B pertenece a Γ y no a Σ. La cabeza comienza sobre el primer símbolo de la entrada y la cinta es infinita en los dos sentidos.
 * **Detención.** La máquina se detiene cuando δ no está definida para el estado y el símbolo actuales. **Acepta** si se detiene en un estado de F y **rechaza** si se detiene en otro estado. De los estados de F no sale ninguna transición. Sipser (2013, §3.1) usa dos estados de parada, q_acepta y q_rechaza; las dos convenciones son equivalentes: basta dirigir cada transición no definida a un estado q_rechaza.
 * **Tres resultados posibles.** Con una entrada, una máquina de Turing puede *aceptar*, *rechazar* o *no detenerse*. Reconocer un lenguaje solo exige aceptar sus cadenas; decidirlo exige, además, detenerse con todas las demás.
-* **Herramientas.** Las máquinas se capturaron en AUTECH (*Herramientas > Máquina de Turing*, pestañas *Definición*, *Simulación* y *Grafo*). Las tablas de pasos y las descripciones instantáneas de este documento las calcula el simulador del repositorio (`src/turing.py`, Práctica 8) con la misma definición; así cualquier persona puede reconstruir y volver a ejecutar las máquinas sin la aplicación. Las capturas están en [`evidencias/practica10/autech/`](../../evidencias/practica10/autech/).
+* **Herramientas.** Las máquinas se ejecutaron en JFLAP 7.1 (*Input > Multiple Run* para todas las cadenas e *Input > Step* para las corridas paso a paso). En JFLAP el blanco se dibuja □; en este documento se escribe B. Las tablas de pasos y las descripciones instantáneas de este documento las calcula el simulador del repositorio (`src/turing.py`, Práctica 8) con la misma definición; así cualquier persona puede reconstruir y volver a ejecutar las máquinas sin JFLAP. Las capturas y lo que respondió JFLAP están en [`evidencias/practica10/jflap/`](../../evidencias/practica10/jflap/).
 
 ## 1.1. Problema 1: L₁ = {aⁿbⁿcⁿ : n ≥ 0}
 
-**Problema de decisión.** Dada w ∈ {a, b, c}*, ¿w está formada por n letras a, luego n letras b y luego n letras c? El lenguaje asociado es L₁ = {aⁿbⁿcⁿ : n ≥ 0}. Sale del ejercicio 395 de la Lista 7; la máquina es la que se construyó en la Práctica 8 ([`turing/practica8/L7-395.jff`](../../turing/practica8/L7-395.jff)), capturada ahora en AUTECH.
+**Problema de decisión.** Dada w ∈ {a, b, c}*, ¿w está formada por n letras a, luego n letras b y luego n letras c? El lenguaje asociado es L₁ = {aⁿbⁿcⁿ : n ≥ 0}. Sale del ejercicio 395 de la Lista 7; la máquina es la que se construyó en la Práctica 8 ([`turing/practica8/L7-395.jff`](../../turing/practica8/L7-395.jff)), ejecutada ahora en JFLAP 7.1.
 
 ### 1.1.1. La máquina
 
@@ -66,7 +66,9 @@ flowchart LR
     s5 -- "B / B, R" --> s6
 ```
 
-> **Captura pendiente** (`evidencias/practica10/autech/anbncn-definicion.png`): La máquina capturada en la pestaña Definición de AUTECH (L₁ = {aⁿbⁿcⁿ : n ≥ 0}).
+![La máquina en el editor de JFLAP 7.1 (L₁ = {aⁿbⁿcⁿ : n ≥ 0})](../../evidencias/practica10/jflap/anbncn/diagrama.png)
+
+*La máquina en el editor de JFLAP 7.1 (L₁ = {aⁿbⁿcⁿ : n ≥ 0}).*
 
 ### 1.1.2. Estados, transiciones, aceptación y rechazo
 
@@ -111,21 +113,27 @@ Se simularon 5 cadenas que la máquina acepta y 8 que rechaza. Casos límite: λ
 
 Con las 13 cadenas la máquina se detuvo; la corrida más larga fue de 77 pasos.
 
+![JFLAP, Input > Multiple Run: las 13 cadenas, con Accept o Reject](../../evidencias/practica10/jflap/anbncn/multiple.png)
+
+*JFLAP, Input > Multiple Run: las 13 cadenas, con Accept o Reject.*
+
+Lo que respondió JFLAP con cada cadena (resultado, pasos, estado y cinta finales) está en [`corridas.tsv`](../../evidencias/practica10/jflap/anbncn/corridas.tsv) y coincide con la tabla.
+
 **Corrida aceptada: `aabbcc`** (23 pasos; termina en qf). Descripciones instantáneas (el estado se escribe antes del símbolo que lee la cabeza):
 
 `q0 aabbcc` ⊢ `X q1 abbcc` ⊢ `Xa q1 bbcc` ⊢ `XaY q2 bcc` ⊢ `XaYb q2 cc` ⊢ `XaY q3 bZc` ⊢ `Xa q3 YbZc` ⊢ `X q3 aYbZc` ⊢ `q3 XaYbZc` ⊢ `X q0 aYbZc` ⊢ `XX q1 YbZc` ⊢ `XXY q1 bZc` ⊢ `XXYY q2 Zc` ⊢ `XXYYZ q2 c` ⊢ `XXYY q3 ZZ` ⊢ `XXY q3 YZZ` ⊢ `XX q3 YYZZ` ⊢ `X q3 XYYZZ` ⊢ `XX q0 YYZZ` ⊢ `XXY q4 YZZ` ⊢ `XXYY q4 ZZ` ⊢ `XXYYZ q5 Z` ⊢ `XXYYZZ q5 B` ⊢ `XXYYZZB qf B`
 
-> **Captura pendiente** (`evidencias/practica10/autech/anbncn-acepta-simulacion.png`): AUTECH, pestaña Simulación: la cadena aabbcc es aceptada.
+![JFLAP, Input > Step: la corrida de aabbcc termina en qf y es aceptada](../../evidencias/practica10/jflap/anbncn/paso-si.png)
 
-> **Captura pendiente** (`evidencias/practica10/autech/anbncn-acepta-grafo.png`): AUTECH, pestaña Grafo: la corrida de aabbcc termina en qf.
+*JFLAP, Input > Step: la corrida de aabbcc termina en qf y es aceptada.*
 
 **Corrida rechazada: `aabbc`** (13 pasos; se detiene en q2 leyendo `B`, donde δ no está definida).
 
 `q0 aabbc` ⊢ `X q1 abbc` ⊢ `Xa q1 bbc` ⊢ `XaY q2 bc` ⊢ `XaYb q2 c` ⊢ `XaY q3 bZ` ⊢ `Xa q3 YbZ` ⊢ `X q3 aYbZ` ⊢ `q3 XaYbZ` ⊢ `X q0 aYbZ` ⊢ `XX q1 YbZ` ⊢ `XXY q1 bZ` ⊢ `XXYY q2 Z` ⊢ `XXYYZ q2 B`
 
-> **Captura pendiente** (`evidencias/practica10/autech/anbncn-rechaza-simulacion.png`): AUTECH, pestaña Simulación: la cadena aabbc es rechazada.
+![JFLAP, Input > Step: la corrida de aabbc se detiene en q2 y es rechazada](../../evidencias/practica10/jflap/anbncn/paso-no.png)
 
-> **Captura pendiente** (`evidencias/practica10/autech/anbncn-rechaza-grafo.png`): AUTECH, pestaña Grafo: la corrida de aabbc se detiene en q2.
+*JFLAP, Input > Step: la corrida de aabbc se detiene en q2 y es rechazada.*
 
 ### 1.1.4. Por qué la máquina se detiene con toda entrada
 
@@ -201,15 +209,17 @@ Primeros pasos con `a`:
 
 En el software, la corrida se cortó a los 100, a los 1 000 y a los 10 000 pasos, y en los tres casos la máquina seguía en q1 con la cabeza cada vez más lejos. Ningún número de pasos simulados permite distinguir, mirando solo la simulación, entre «no se detiene» y «todavía no se ha detenido»: por eso hace falta el argumento de arriba.
 
-> **Captura pendiente** (`evidencias/practica10/autech/anbncn-ciclo-simulacion.png`): AUTECH, pestaña Simulación: la variante con la cadena a, que no pertenece al lenguaje.
+![JFLAP, Input > Step: los primeros pasos de la variante con la cadena a, que no pertenece al lenguaje](../../evidencias/practica10/jflap/anbncn-reconocedor/paso-ciclo.png)
+
+*JFLAP, Input > Step: los primeros pasos de la variante con la cadena a, que no pertenece al lenguaje.*
 
 **Lo que muestra la herramienta.**
 
-> **Observación pendiente** (`evidencias/practica10/autech/anbncn-ciclo.md`): lo que muestra AUTECH al simular esta cadena.
+Con *Input > Step*, JFLAP avanza una configuración cada vez que se pulsa *Step*. Después de 12 pulsaciones con `a`, la configuración seguía activa en q1: JFLAP no la marcó como aceptada ni como detenida, y la cabeza estaba cada vez más lejos de la entrada ([`paso-ciclo.tsv`](../../evidencias/practica10/jflap/anbncn-reconocedor/paso-ciclo.tsv)). Con el simulador de JFLAP, las corridas de `a`, `aa`, `aaa` se cortaron a los 1000 pasos y las 3 seguían en ejecución, en q1 ([`corridas.tsv`](../../evidencias/practica10/jflap/anbncn-reconocedor/corridas.tsv)). JFLAP no dice que la máquina no se detiene: solo sigue produciendo configuraciones mientras se le pida.
 
 ## 1.2. Problema 2: L₂ = {w ∈ {(, )}* : los paréntesis de w están balanceados}
 
-**Problema de decisión.** Dada w ∈ {(, )}*, ¿todo prefijo de w tiene al menos tantos «(» como «)» y en total hay los mismos? El lenguaje asociado es L₂ = {w ∈ {(, )}* : los paréntesis de w están balanceados}. Sale del ejercicio 406 de la Lista 7; la máquina es la que se construyó en la Práctica 8 ([`turing/practica8/L7-406.jff`](../../turing/practica8/L7-406.jff)), capturada ahora en AUTECH.
+**Problema de decisión.** Dada w ∈ {(, )}*, ¿todo prefijo de w tiene al menos tantos «(» como «)» y en total hay los mismos? El lenguaje asociado es L₂ = {w ∈ {(, )}* : los paréntesis de w están balanceados}. Sale del ejercicio 406 de la Lista 7; la máquina es la que se construyó en la Práctica 8 ([`turing/practica8/L7-406.jff`](../../turing/practica8/L7-406.jff)), ejecutada ahora en JFLAP 7.1.
 
 ### 1.2.1. La máquina
 
@@ -250,7 +260,9 @@ flowchart LR
     s2 -- "B / B, R" --> s3
 ```
 
-> **Captura pendiente** (`evidencias/practica10/autech/parentesis-definicion.png`): La máquina capturada en la pestaña Definición de AUTECH (L₂ = {w ∈ {(, )}* : los paréntesis de w están balanceados}).
+![La máquina en el editor de JFLAP 7.1 (L₂ = {w ∈ {(, )}* : los paréntesis de w están balanceados})](../../evidencias/practica10/jflap/parentesis/diagrama.png)
+
+*La máquina en el editor de JFLAP 7.1 (L₂ = {w ∈ {(, )}* : los paréntesis de w están balanceados}).*
 
 ### 1.2.2. Estados, transiciones, aceptación y rechazo
 
@@ -292,21 +304,27 @@ Se simularon 6 cadenas que la máquina acepta y 7 que rechaza. Casos límite: λ
 
 Con las 13 cadenas la máquina se detuvo; la corrida más larga fue de 38 pasos.
 
+![JFLAP, Input > Multiple Run: las 13 cadenas, con Accept o Reject](../../evidencias/practica10/jflap/parentesis/multiple.png)
+
+*JFLAP, Input > Multiple Run: las 13 cadenas, con Accept o Reject.*
+
+Lo que respondió JFLAP con cada cadena (resultado, pasos, estado y cinta finales) está en [`corridas.tsv`](../../evidencias/practica10/jflap/parentesis/corridas.tsv) y coincide con la tabla.
+
 **Corrida aceptada: `(())`** (18 pasos; termina en qf). Descripciones instantáneas (el estado se escribe antes del símbolo que lee la cabeza):
 
 `q0 (())` ⊢ `( q0 ())` ⊢ `(( q0 ))` ⊢ `( q1 (X)` ⊢ `(X q0 X)` ⊢ `(XX q0 )` ⊢ `(X q1 XX` ⊢ `( q1 XXX` ⊢ `q1 (XXX` ⊢ `X q0 XXX` ⊢ `XX q0 XX` ⊢ `XXX q0 X` ⊢ `XXXX q0 B` ⊢ `XXX q2 X` ⊢ `XX q2 XX` ⊢ `X q2 XXX` ⊢ `q2 XXXX` ⊢ `q2 BXXXX` ⊢ `qf XXXX`
 
-> **Captura pendiente** (`evidencias/practica10/autech/parentesis-acepta-simulacion.png`): AUTECH, pestaña Simulación: la cadena (()) es aceptada.
+![JFLAP, Input > Step: la corrida de (()) termina en qf y es aceptada](../../evidencias/practica10/jflap/parentesis/paso-si.png)
 
-> **Captura pendiente** (`evidencias/practica10/autech/parentesis-acepta-grafo.png`): AUTECH, pestaña Grafo: la corrida de (()) termina en qf.
+*JFLAP, Input > Step: la corrida de (()) termina en qf y es aceptada.*
 
 **Corrida rechazada: `(()`** (8 pasos; se detiene en q2 leyendo `(`, donde δ no está definida).
 
 `q0 (()` ⊢ `( q0 ()` ⊢ `(( q0 )` ⊢ `( q1 (X` ⊢ `(X q0 X` ⊢ `(XX q0 B` ⊢ `(X q2 X` ⊢ `( q2 XX` ⊢ `q2 (XX`
 
-> **Captura pendiente** (`evidencias/practica10/autech/parentesis-rechaza-simulacion.png`): AUTECH, pestaña Simulación: la cadena (() es rechazada.
+![JFLAP, Input > Step: la corrida de (() se detiene en q2 y es rechazada](../../evidencias/practica10/jflap/parentesis/paso-no.png)
 
-> **Captura pendiente** (`evidencias/practica10/autech/parentesis-rechaza-grafo.png`): AUTECH, pestaña Grafo: la corrida de (() se detiene en q2.
+*JFLAP, Input > Step: la corrida de (() se detiene en q2 y es rechazada.*
 
 ### 1.2.4. Por qué la máquina se detiene con toda entrada
 
@@ -381,11 +399,13 @@ Primeros pasos con `)`:
 
 En el software, la corrida se cortó a los 100, a los 1 000 y a los 10 000 pasos, y en los tres casos la máquina seguía en q1 con la cabeza cada vez más lejos. Ningún número de pasos simulados permite distinguir, mirando solo la simulación, entre «no se detiene» y «todavía no se ha detenido»: por eso hace falta el argumento de arriba.
 
-> **Captura pendiente** (`evidencias/practica10/autech/parentesis-ciclo-simulacion.png`): AUTECH, pestaña Simulación: la variante con la cadena ), que no pertenece al lenguaje.
+![JFLAP, Input > Step: los primeros pasos de la variante con la cadena ), que no pertenece al lenguaje](../../evidencias/practica10/jflap/parentesis-reconocedor/paso-ciclo.png)
+
+*JFLAP, Input > Step: los primeros pasos de la variante con la cadena ), que no pertenece al lenguaje.*
 
 **Lo que muestra la herramienta.**
 
-> **Observación pendiente** (`evidencias/practica10/autech/parentesis-ciclo.md`): lo que muestra AUTECH al simular esta cadena.
+Con *Input > Step*, JFLAP avanza una configuración cada vez que se pulsa *Step*. Después de 12 pulsaciones con `)`, la configuración seguía activa en q1: JFLAP no la marcó como aceptada ni como detenida, y la cabeza estaba cada vez más lejos de la entrada ([`paso-ciclo.tsv`](../../evidencias/practica10/jflap/parentesis-reconocedor/paso-ciclo.tsv)). Con el simulador de JFLAP, las corridas de `)`, `())`, `)(` se cortaron a los 1000 pasos y las 3 seguían en ejecución, en q1 ([`corridas.tsv`](../../evidencias/practica10/jflap/parentesis-reconocedor/corridas.tsv)). JFLAP no dice que la máquina no se detiene: solo sigue produciendo configuraciones mientras se le pida.
 
 ## 1.3. Reconocer y decidir
 
@@ -398,7 +418,7 @@ En el software, la corrida se cortó a los 100, a los 1 000 y a los 10 000 pasos
 * La diferencia está en las cadenas que **no** pertenecen. El decididor siempre contesta «no». La variante a veces contesta «no» y a veces no contesta: quien la usa no puede saber, después de esperar cualquier cantidad de pasos, si la respuesta va a ser «sí» o si nunca va a llegar.
 * Un lenguaje es **reconocible** (recursivamente enumerable) si alguna máquina lo reconoce, y **decidible** (recursivo) si alguna máquina lo decide. Todo lenguaje decidible es reconocible. L₁ y L₂ son decidibles **aunque** existan máquinas que los reconocen sin decidirlos: basta con que exista *un* decididor. La variante muestra que «no detenerse» puede ser un defecto de la máquina y no del problema.
 * Lo contrario no siempre tiene arreglo. El lenguaje A_MT = {⟨M, w⟩ : M acepta w} es reconocible (lo reconoce la máquina universal de la Práctica 9) pero no es decidible (Sipser, 2013, teorema 4.11): ninguna máquina que lo reconozca puede detenerse con todas las entradas. Ahí «no detenerse» es inevitable.
-* Una simulación, en AUTECH o en cualquier otra herramienta, puede **confirmar** una aceptación o un rechazo (basta ver que la máquina se detiene), pero **no puede confirmar** que una máquina no se detiene: solo muestra que no se ha detenido todavía. La detención con toda entrada se demuestra con un argumento, como la medida μ de las secciones 1.1.4 y 1.2.4; la no detención, con un invariante, como el de las secciones 1.1.6 y 1.2.6.
+* Una simulación, en JFLAP o en cualquier otra herramienta, puede **confirmar** una aceptación o un rechazo (basta ver que la máquina se detiene), pero **no puede confirmar** que una máquina no se detiene: solo muestra que no se ha detenido todavía. La detención con toda entrada se demuestra con un argumento, como la medida μ de las secciones 1.1.4 y 1.2.4; la no detención, con un invariante, como el de las secciones 1.1.6 y 1.2.6.
 
 ## Referencias
 

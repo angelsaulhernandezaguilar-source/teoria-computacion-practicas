@@ -80,7 +80,7 @@ POR_CLAVE = {p.clave: p for p in PROBLEMAS}
 
 
 def definicion(m: MaquinaDeTuring) -> str:
-    """La máquina como texto, para capturarla en AUTECH o en cualquier simulador."""
+    """La máquina como texto, para capturarla en cualquier simulador."""
     return m.resumen() + "\n"
 
 

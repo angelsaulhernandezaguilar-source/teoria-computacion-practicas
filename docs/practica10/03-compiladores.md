@@ -69,7 +69,7 @@ Con la notación del curso, agrupando los caracteres en tres clases (`l` = cualq
 (l+_)(l+d+_)*
 ```
 
-El AFD mínimo que la reconoce, obtenido con el software (`de_expresion_a_minimo`, Práctica 4) y construido en AUTECH, es M = ({inicio, ident, error}, {l, d, _}, δ, inicio, {ident}):
+El AFD mínimo que la reconoce, obtenido con el software (`de_expresion_a_minimo`, Práctica 4) y abierto en JFLAP, es M = ({inicio, ident, error}, {l, d, _}, δ, inicio, {ident}):
 
 | Estado | `l` (letra) | `d` (dígito) | `_` |
 |---|---|---|---|
@@ -93,9 +93,15 @@ flowchart LR
 * `ident`: lo leído es un identificador; cualquier letra, dígito o guion bajo lo prolonga.
 * `error`: estado sumidero.
 
-> **Captura pendiente** (`evidencias/practica10/autech/identificador-afd.png`): El AFD de los identificadores construido en AUTECH.
+El autómata está en formato de JFLAP en [`automatas/practica10/identificador.jff`](../../automatas/practica10/identificador.jff).
 
-> **Captura pendiente** (`evidencias/practica10/autech/identificador-simulacion.png`): AUTECH: el AFD acepta ld_ (por ejemplo, x1_) y rechaza dl (1x).
+![JFLAP, Input > Step with Closure: el AFD acepta ld_ (por ejemplo, x1_)](../../evidencias/practica10/jflap/identificador/paso-si.png)
+
+*JFLAP, Input > Step with Closure: el AFD acepta ld_ (por ejemplo, x1_).*
+
+![JFLAP, Input > Step with Closure: el AFD rechaza dl (por ejemplo, 1x)](../../evidencias/practica10/jflap/identificador/paso-no.png)
+
+*JFLAP, Input > Step with Closure: el AFD rechaza dl (por ejemplo, 1x).*
 
 | Cadena | Clases | Recorrido en el AFD | ¿Identificador? |
 |---|---|---|---|

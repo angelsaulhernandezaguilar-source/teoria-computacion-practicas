@@ -1,0 +1,10 @@
+cadena	JFLAP	software
+l	Accept	acepta
+_	Accept	acepta
+ld_	Accept	acepta
+_dl	Accept	acepta
+lll	Accept	acepta
+λ	Reject	rechaza
+d	Reject	rechaza
+dl	Reject	rechaza
+d_	Reject	rechaza

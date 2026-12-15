@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/formatos.py).-->
+<structure>
+	<!--alfabeto: ["h", "H", "o", "O", "m"]-->
+	<type>fa</type>
+	<automaton>
+		<state id="0" name="33I">
+			<x>80.0</x>
+			<y>190.0</y>
+			<initial/>
+		</state>
+		<state id="1" name="32D">
+			<x>240.0</x>
+			<y>105.0</y>
+		</state>
+		<state id="2" name="31D">
+			<x>240.0</x>
+			<y>215.0</y>
+		</state>
+		<state id="3" name="22D">
+			<x>240.0</x>
+			<y>325.0</y>
+		</state>
+		<state id="4" name="32I">
+			<x>400.0</x>
+			<y>190.0</y>
+		</state>
+		<state id="5" name="30D">
+			<x>560.0</x>
+			<y>215.0</y>
+		</state>
+		<state id="6" name="31I">
+			<x>720.0</x>
+			<y>190.0</y>
+		</state>
+		<state id="7" name="11D">
+			<x>880.0</x>
+			<y>215.0</y>
+		</state>
+		<state id="8" name="22I">
+			<x>1040.0</x>
+			<y>190.0</y>
+		</state>
+		<state id="9" name="02D">
+			<x>1200.0</x>
+			<y>215.0</y>
+		</state>
+		<state id="10" name="03I">
+			<x>1360.0</x>
+			<y>190.0</y>
+		</state>
+		<state id="11" name="01D">
+			<x>1520.0</x>
+			<y>215.0</y>
+		</state>
+		<state id="12" name="11I">
+			<x>1680.0</x>
+			<y>135.0</y>
+		</state>
+		<state id="13" name="02I">
+			<x>1680.0</x>
+			<y>245.0</y>
+		</state>
+		<state id="14" name="00D">
+			<x>1840.0</x>
+			<y>215.0</y>
+			<final/>
+		</state>
+		<state id="15" name="01I">
+			<x>2000.0</x>
+			<y>190.0</y>
+		</state>
+		<transition><from>0</from><to>1</to><read>o</read></transition>
+		<transition><from>0</from><to>2</to><read>O</read></transition>
+		<transition><from>0</from><to>3</to><read>m</read></transition>
+		<transition><from>1</from><to>0</to><read>o</read></transition>
+		<transition><from>2</from><to>4</to><read>o</read></transition>
+		<transition><from>2</from><to>0</to><read>O</read></transition>
+		<transition><from>3</from><to>4</to><read>h</read></transition>
+		<transition><from>3</from><to>0</to><read>m</read></transition>
+		<transition><from>4</from><to>3</to><read>h</read></transition>
+		<transition><from>4</from><to>2</to><read>o</read></transition>
+		<transition><from>4</from><to>5</to><read>O</read></transition>
+		<transition><from>5</from><to>6</to><read>o</read></transition>
+		<transition><from>5</from><to>4</to><read>O</read></transition>
+		<transition><from>6</from><to>7</to><read>H</read></transition>
+		<transition><from>6</from><to>5</to><read>o</read></transition>
+		<transition><from>7</from><to>6</to><read>H</read></transition>
+		<transition><from>7</from><to>8</to><read>m</read></transition>
+		<transition><from>8</from><to>9</to><read>H</read></transition>
+		<transition><from>8</from><to>7</to><read>m</read></transition>
+		<transition><from>9</from><to>8</to><read>H</read></transition>
+		<transition><from>9</from><to>10</to><read>o</read></transition>
+		<transition><from>10</from><to>9</to><read>o</read></transition>
+		<transition><from>10</from><to>11</to><read>O</read></transition>
+		<transition><from>11</from><to>12</to><read>h</read></transition>
+		<transition><from>11</from><to>13</to><read>o</read></transition>
+		<transition><from>11</from><to>10</to><read>O</read></transition>
+		<transition><from>12</from><to>11</to><read>h</read></transition>
+		<transition><from>12</from><to>14</to><read>m</read></transition>
+		<transition><from>13</from><to>11</to><read>o</read></transition>
+		<transition><from>13</from><to>14</to><read>O</read></transition>
+		<transition><from>14</from><to>15</to><read>o</read></transition>
+		<transition><from>14</from><to>13</to><read>O</read></transition>
+		<transition><from>14</from><to>12</to><read>m</read></transition>
+		<transition><from>15</from><to>14</to><read>o</read></transition>
+	</automaton>
+</structure>

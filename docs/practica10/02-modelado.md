@@ -303,9 +303,7 @@ flowchart LR
     s15 -- "o" --> s14
 ```
 
-Este autómata se puede capturar en AUTECH (*Herramientas > Autómatas finitos*) con la tabla de arriba: 16 estados y 5 símbolos.
-
-> **Captura pendiente** (`evidencias/practica10/autech/hobbits-afd.png`): El autómata de los hobbits y los ogros en AUTECH (opcional).
+El autómata, con sus 16 estados y 5 símbolos, está en formato de JFLAP en [`automatas/practica10/hobbits.jff`](../../automatas/practica10/hobbits.jff).
 
 La búsqueda en anchura encuentra la solución más corta, de **11 viajes**: la palabra `OoOoHmHoOhm`.
 
@@ -323,6 +321,10 @@ La búsqueda en anchura encuentra la solución más corta, de **11 viajes**: la 
 | 9 | `O` | dos ogros | → | 0, 1 | 3, 2 | `01D` |
 | 10 | `h` | un hobbit | ← | 1, 1 | 2, 2 | `11I` |
 | 11 | `m` | un hobbit y un ogro | → | 0, 0 | 3, 3 | `00D` |
+
+![JFLAP, Input > Step with Closure: el autómata recorre la solución OoOoHmHoOhm y termina en el estado de aceptación 00D](../../evidencias/practica10/jflap/hobbits/paso-si.png)
+
+*JFLAP, Input > Step with Closure: el autómata recorre la solución OoOoHmHoOhm y termina en el estado de aceptación 00D.*
 
 Las pruebas comprueban que el autómata acepta exactamente las soluciones (lo comparan, con las 97 656 palabras de longitud ≤ 7, contra una función que aplica las reglas directamente), que no hay soluciones de menos de 11 viajes y que hay exactamente cuatro de 11.
 

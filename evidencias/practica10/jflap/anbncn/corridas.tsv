@@ -1,0 +1,14 @@
+cadena	JFLAP	pasos	estado	cinta1
+λ	Accept	1	qf	
+abc	Accept	8	qf	XYZ
+aabbcc	Accept	23	qf	XXYYZZ
+aaabbbccc	Accept	46	qf	XXXYYYZZZ
+aaaabbbbcccc	Accept	77	qf	XXXXYYYYZZZZ
+a	Reject	1	q1	X
+c	Reject	0	q0	c
+ab	Reject	2	q2	XY
+abcc	Reject	7	q5	XYZc
+aabbc	Reject	13	q2	XXYYZ
+acb	Reject	1	q1	Xcb
+abcabc	Reject	7	q5	XYZabc
+cba	Reject	0	q0	cba
