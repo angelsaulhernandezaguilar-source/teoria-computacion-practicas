@@ -274,7 +274,8 @@ public class JflapTuring {
             }
             // Si la máquina no aceptó, un Step más no cambia la configuración: JFLAP la marca como detenida (rechazo).
             automata.turing.TMConfiguration ultima = (automata.turing.TMConfiguration) configs.getConfigurations()[0];
-            if (!ultima.isAccept() && !clave.equals("gen")) {
+            // Con «gen» y «ciclo» la máquina sigue activa después de n pasos: no hay nada detenido que mostrar.
+            if (!ultima.isAccept() && !clave.equals("gen") && !clave.equals("ciclo")) {
                 SwingUtilities.invokeAndWait(paso::doClick);
                 Thread.sleep(300);
                 fotos.add(foto(f));

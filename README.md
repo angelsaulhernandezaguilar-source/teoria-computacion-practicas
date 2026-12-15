@@ -1,4 +1,4 @@
-# Teoría de la Computación — Prácticas 2 a 9: simulador de autómatas finitos, expresiones regulares, autómatas de pila, gramáticas y máquinas de Turing con interfaz gráfica
+# Teoría de la Computación — Prácticas 2 a 10: simulador de autómatas finitos, expresiones regulares, autómatas de pila, gramáticas y máquinas de Turing con interfaz gráfica
 
 **Nombre completo:** Ángel Saúl Hernández Aguilar  
 **Boleta:** 2025630123  
@@ -9,6 +9,65 @@
 **Fecha de entrega de la Práctica 2:** martes 6 de octubre de 2026, según el enunciado; la confirmación entregada quedó marcada con la etiqueta `practica2` (la última de `main` antes de la Práctica 3)
 
 **Repositorio:** https://github.com/angelsaulhernandezaguilar-source/teoria-computacion-practicas
+
+## Práctica 10: detención de máquinas de Turing en problemas decidibles, modelado de problemas y compiladores
+
+La entrega es la confirmación que señala la etiqueta **`practica10`**; las Prácticas 2 a 9 quedaron fijas en
+las etiquetas `practica2` a `practica9`. Las máquinas de Turing se ejecutan en **JFLAP 7.1**
+(*Input > Multiple Run* e *Input > Step*); para que se puedan reconstruir sin JFLAP, cada una está también
+como tupla y tabla en Markdown y como texto, y se ejecuta con el simulador de este repositorio.
+
+### Índice de documentos y evidencias
+
+| Documento | Contenido |
+|---|---|
+| [Introducción](docs/practica10/00-introduccion.md) | Problemas decidibles e indecidibles y su relación con las máquinas de Turing: reconocer y decidir, la jerarquía de lenguajes, por qué A_MT no es decidible |
+| [Ejercicio 1](docs/practica10/01-detencion.md) | Dos problemas decidibles (aⁿbⁿcⁿ y paréntesis balanceados, ejercicios 395 y 406 de la Lista 7): tupla M = (Q, Σ, Γ, δ, q0, B, F), tabla de transiciones, estados, aceptación y rechazo, 13 simulaciones de cada máquina con los casos límite, el argumento de detención con su cota, por qué el problema es decidible, y una variante que reconoce el mismo lenguaje pero no se detiene |
+| [Ejercicio 2](docs/practica10/02-modelado.md) | La mochila, los jarrones y los hobbits y los ogros: cada uno como lenguaje, modelado con máquinas de Turing, gráficas, autómatas finitos y el anillo ℤ, con diagramas y pseudocódigo; decidible frente a eficiente |
+| [Ejercicio 3](docs/practica10/03-compiladores.md) | Las fases de un compilador y el modelo teórico de cada una; el AFD de los identificadores, la gramática de las expresiones aritméticas con una derivación, y una propiedad que ningún compilador puede decidir |
+| [Conclusiones](docs/practica10/04-conclusiones.md) | Retos, aprendizajes, aplicaciones y referencias en formato APA |
+| [Bibliografía](docs/bibliografia.md) | Referencias de todas las prácticas |
+
+| Carpeta | Contenido |
+|---|---|
+| `turing/practica10/` | Las cuatro máquinas del Ejercicio 1 (dos decididores y dos variantes) como texto (`.txt`) y en formato de JFLAP (`.jff`) |
+| `automatas/practica10/` | Los autómatas finitos de los identificadores (Ejercicio 3) y de los hobbits y los ogros (Ejercicio 2) en formato de JFLAP |
+| `evidencias/practica10/jflap/` | Las capturas de JFLAP 7.1 (diagrama, *Multiple Run* y *Step*), lo que respondió JFLAP con cada cadena (`.tsv`) y `LEEME.md`, que dice qué hay en cada carpeta |
+| `evidencias/practica10/ci/` | La integración continua de la entrega (Python 3.11, 3.12 y 3.13) |
+| `src/problemas.py` | Ejercicio 2: codificación y decididores de la mochila, los jarrones y los hobbits y los ogros; gráficas de estados, autómatas y diagramas |
+| `src/compilador.py` | Ejercicio 3: AFD de los identificadores, analizador léxico, gramática de expresiones y derivación por la izquierda |
+| `tests/test_practica10.py` | 66 pruebas: los decididores se detienen dentro de la cota con todas las cadenas hasta longitud 7 y 10, las variantes reconocen el mismo lenguaje y no se detienen, y los modelos de los Ejercicios 2 y 3 coinciden con una segunda forma de calcular la respuesta |
+| `herramientas/` | `practica10_catalogo.py` (las máquinas y sus casos), `practica10_jflap.py` (ejecuta las máquinas y los autómatas en JFLAP y guarda las capturas) y `practica10_documentos.py` (escribe los documentos e incluye las capturas) |
+
+### Uso
+
+1. **En JFLAP 7.1:** abra `turing/practica10/anbncn.jff` (o las otras tres) y elija *Standard Turing Machine*.
+   El estado inicial es `q0` y el de aceptación `qf`; el blanco se dibuja □. Pruebe las cadenas de las tablas
+   del [Ejercicio 1](docs/practica10/01-detencion.md) con *Input > Multiple Run* o recorra una con
+   *Input > Step*.
+2. **En el software del repositorio:** `python src/app.py`, pestaña **12. Máquina de Turing**; en la lista
+   *Máquinas de Turing del repositorio* elija `practica10/anbncn.jff` (o las otras tres).
+3. **Desde Python**, sin interfaz (con `PYTHONPATH=src`):
+
+   ```python
+   from turing import cargar
+   from problemas import decidir_mochila, resolver_jarrones, resolver_hobbits
+   from compilador import compilar_frente, es_identificador
+   m = cargar("turing/practica10/anbncn.jff")
+   print(m.ejecutar("aabbcc").resultado, m.ejecutar("aabbc").resultado)     # acepta rechaza
+   v = cargar("turing/practica10/anbncn-reconocedor.jff")
+   print(v.ejecutar("a", 1000).resultado)                                   # inconcluso: no se detiene
+   print(decidir_mochila("1100,100;10,10;1,1;1,10;100,1010#1111#1111"))     # True
+   print("".join(resolver_jarrones(4, 3, 2)[0]))                            # B<B<
+   print("".join(resolver_hobbits(3, 2)[0]))                                # OoOoHmHoOhm (11 viajes)
+   print(es_identificador("_tmp1"), compilar_frente("precio + iva * 2")[1][-1][0])   # True i+i*i
+   ```
+
+### Ejecución de las pruebas
+
+`pytest -q` ejecuta todas las pruebas del repositorio (4360); solo las de esta práctica:
+`pytest -q tests/test_practica10.py`. Los documentos se regeneran con `python herramientas/practica10_documentos.py`
+y los archivos de las máquinas con `python herramientas/practica10_catalogo.py` (con `PYTHONPATH=src`).
 
 ## Práctica 9: una máquina de Turing que emula a otra y máquina de Turing universal
 

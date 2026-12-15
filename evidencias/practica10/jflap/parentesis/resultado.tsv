@@ -1,0 +1,14 @@
+cadena	salida1	JFLAP
+λ		Accept
+()	XX	Accept
+()()	XXXX	Accept
+(())	XXXX	Accept
+(()())	XXXXXX	Accept
+()((()))	XXXXXXXX	Accept
+(		Reject
+)		Reject
+(()		Reject
+())		Reject
+)(		Reject
+())()		Reject
+(()))(		Reject

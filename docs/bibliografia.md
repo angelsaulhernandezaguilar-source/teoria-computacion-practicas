@@ -11,6 +11,12 @@ revisión por pares, documentación oficial y normas. Los DOI se verificaron en 
 Aho, A. V., Lam, M. S., Sethi, R., & Ullman, J. D. (2007). *Compilers: Principles, techniques, and tools*
 (2.ª ed.). Pearson Addison-Wesley. ISBN 978-0-321-48681-3.
 
+Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to algorithms* (4.ª ed.). MIT
+Press. ISBN 978-0-262-04630-5.
+
+Garey, M. R., & Johnson, D. S. (1979). *Computers and intractability: A guide to the theory of NP-completeness*.
+W. H. Freeman. ISBN 978-0-7167-1045-5.
+
 Hopcroft, J. E., & Ullman, J. D. (1979). *Introduction to automata theory, languages, and computation*.
 Addison-Wesley. ISBN 978-0-201-02988-8.
 
@@ -22,6 +28,9 @@ ISBN 978-1-284-07724-7.
 
 Rodger, S. H., & Finley, T. W. (2006). *JFLAP: An interactive formal languages and automata package*. Jones
 and Bartlett. ISBN 978-0-7637-3834-1.
+
+Russell, S., & Norvig, P. (2021). *Artificial intelligence: A modern approach* (4.ª ed.). Pearson.
+ISBN 978-0-13-461099-3.
 
 Sipser, M. (2013). *Introduction to the theory of computation* (3.ª ed.). Cengage Learning.
 ISBN 978-1-133-18779-0.
@@ -68,8 +77,14 @@ Nerode, A. (1958). Linear automaton transformations. *Proceedings of the America
 Rabin, M. O., & Scott, D. (1959). Finite automata and their decision problems. *IBM Journal of Research and
 Development, 3*(2), 114–125. https://doi.org/10.1147/rd.32.0114
 
+Rice, H. G. (1953). Classes of recursively enumerable sets and their decision problems. *Transactions of the
+American Mathematical Society, 74*(2), 358–366. https://doi.org/10.1090/S0002-9947-1953-0053041-6
+
 Thompson, K. (1968). Programming techniques: Regular expression search algorithm. *Communications of the
 ACM, 11*(6), 419–422. https://doi.org/10.1145/363347.363387
+
+Turing, A. M. (1937). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of
+the London Mathematical Society, s2-42*(1), 230–265. https://doi.org/10.1112/plms/s2-42.1.230
 
 Turoňová, L., Holík, L., Lengál, O., Saarikivi, O., Veanes, M., & Vojnar, T. (2020). Regex matching with
 counting-set automata. *Proceedings of the ACM on Programming Languages, 4*(OOPSLA), 1–30.
